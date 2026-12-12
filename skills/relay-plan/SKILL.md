@@ -47,5 +47,6 @@ Dla zmian, które nie mieszczą się w jednym kontekście agenta. Jeśli repozyt
 
 9. **Sprawdź.** Test samowystarczalności dla STEP1, działające linki względne, „Kontrola spójności” z kontraktu.
 
-10. **Zakończ streszczeniem dla użytkownika:** główne ustalenia, kolejność kroków, decyzje, otwarte pytania wymagające jego decyzji i polecenie startu:
-    `Nowa sesja: /relay-step docs/plans/<slug>/<slug>.STEP1.md`
+10. **Zakończ streszczeniem dla użytkownika:** główne ustalenia, kolejność kroków, decyzje, otwarte pytania wymagające jego decyzji i polecenia startu do wyboru:
+    - krok po kroku: `Nowa sesja: /relay-step docs/plans/<slug>/<slug>.STEP1.md`
+    - całość z jednej sesji: `/relay-run docs/plans/<slug>/<slug>.md`

@@ -10,6 +10,8 @@ Sztafeta świeżych agentów Claude Code dla zmian, które nie mieszczą się w 
 | `relay-plan` | analiza kodu, plan, handoffy (STEP1 gotowy, kolejne jako szkice) |
 | `relay-step` | realizacja jednego kroku w świeżej sesji, aktualizacja planu, przekazanie dalej |
 | `relay-review` | zleca review subagentowi, zapisuje raport, pisze podsumowanie (sesja główna) |
+| `relay-run` | orkiestrator: prowadzi kroki i review z jednej sesji, wraca do Ciebie tylko z pytaniami |
+| agent `relay-runner` | realizuje jeden krok w subagencie; zamiast pytać zwraca pytania orkiestratorowi |
 | agent `relay-reviewer` | niezależny recenzent: najpierw plan i diff, potem noty wykonawców; bez zmian w plikach |
 
 ## Instalacja
@@ -25,9 +27,14 @@ cp /tmp/relay-skill/agents/*.md .claude/agents/
 
 ## Użycie
 
-1. **Plan:** `/relay-plan <opis zmiany>` albo „przygotuj plan z handoffami: …”. Powstaje katalog `docs/plans/<slug>/` z planem i handoffami.
-2. **Kroki:** w nowej sesji `/relay-step docs/plans/<slug>/<slug>.STEP1.md`. Każdy krok kończy się poleceniem startu następnego.
-3. **Review:** po ostatnim kroku `/relay-review docs/plans/<slug>/<slug>.md`. Znaleziska mogą dodać kroki poprawek i kolejną rundę review.
+**Plan:** `/relay-plan <opis zmiany>` albo „przygotuj plan z handoffami: …”. Powstaje katalog `docs/plans/<slug>/` z planem i handoffami.
+
+**Wariant A — z jednej sesji:** `/relay-run docs/plans/<slug>/<slug>.md`. Orkiestrator pyta na starcie o zakres, commity i pauzy, potem każdy krok zleca subagentowi `relay-runner`, robi review i wraca do Ciebie tylko z pytaniami o decyzje i blokadami. Przebieg zapisuje w `artifacts/run.md`; przerwany da się wznowić tym samym poleceniem.
+
+**Wariant B — krok po kroku:**
+
+1. W nowej sesji `/relay-step docs/plans/<slug>/<slug>.STEP1.md`. Każdy krok kończy się poleceniem startu następnego.
+2. Po ostatnim kroku `/relay-review docs/plans/<slug>/<slug>.md`. Znaleziska mogą dodać kroki poprawek i kolejną rundę review.
 
 ## Pliki planu
 
@@ -37,6 +44,7 @@ docs/plans/<slug>/
 ├── <slug>.STEP1.md      handoffy kroków
 ├── <slug>.STEP2.md
 ├── artifacts/           logi, wyniki pomiarów, zrzuty, raporty narzędzi
+│   └── run.md           dziennik orkiestratora (wariant A)
 └── review/              raporty review: review_r1.md, review_r2.md…
 ```
 
@@ -47,8 +55,9 @@ docs/plans/<slug>/
 - Zmiana zachowania, kontraktu publicznego albo istniejących testów — tylko po decyzji użytkownika.
 - Weryfikacja uruchomieniem, nie deklaracją; wyniki, także porażki, trafiają do „Przebiegu” kroku.
 - Review ocenia diff od bazowego SHA niezależnie od narracji wykonawców.
-- Commit tylko na prośbę użytkownika.
+- Commit tylko na prośbę użytkownika; w wariancie A politykę commitów wybierasz na starcie.
+- Orkiestrator nie czyta i nie zmienia kodu — pilnuje statusów, zadaje pytania i sprawdza wynik każdego kroku (spójność plików, build i testy).
 
 ## Wymagania
 
-Claude Code ze skillami i subagentami oraz git. Review uruchamia sesja główna — subagent nie może uruchomić kolejnego subagenta.
+Claude Code ze skillami i subagentami oraz git. Orkiestrator i review działają w sesji głównej — subagent nie może uruchomić kolejnego subagenta.

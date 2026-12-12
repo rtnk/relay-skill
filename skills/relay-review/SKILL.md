@@ -7,7 +7,7 @@ description: Zamyka sztafetę relay planu docs/plans/{slug}/{slug}.md - zleca ni
 
 Najpierw załaduj skill `relay-contract`.
 
-Ten skill działa w **sesji głównej** — subagent nie może uruchomić kolejnego subagenta. Jeśli działasz jako subagent, zatrzymaj się i zwróć: „review wymaga sesji głównej”.
+Ten skill działa w **sesji głównej** — subagent nie może uruchomić kolejnego subagenta. Jeśli działasz jako subagent, zatrzymaj się i zwróć: „review wymaga sesji głównej”. Wywołuje go użytkownik albo orkiestrator `relay-run` (sekcja „Wywołanie z relay-run”).
 
 Review ocenia wynik niezależnie od narracji wykonawców: agent dostaje plan i diff, a nie twoje wnioski.
 
@@ -44,3 +44,9 @@ Katalog planu to `docs/plans/<slug>/`; ścieżki niżej są względem niego.
 ## Review pośredni
 
 Po ryzykownym kroku można zlecić rundę review przed końcem planu: pomiń wymóg „wszystkie kroki `[x]`” z punktu 1 i punkt 6. Raport trafia do `review/` jak każdy inny. Po rundzie status planu wraca do `w toku`.
+
+## Wywołanie z relay-run
+
+- Bramka z punktu 4 zostaje — orkiestrator zadaje ją użytkownikowi.
+- Punkt 5: zamiast polecenia startu wróć do pętli orkiestratora — nowe kroki realizuje `relay-runner`.
+- Punkt 7: commit wg polityki ustalonej na starcie `relay-run`, bez osobnego pytania (chyba że polityka to „pytaj”). Wynik rundy dopisz do `artifacts/run.md`.

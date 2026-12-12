@@ -9,6 +9,8 @@ Najpierw załaduj skill `relay-contract` — układ katalogu, statusy, stopka, �
 
 Katalog planu to `docs/plans/<slug>/`; wszystkie ścieżki niżej są względem niego.
 
+Uruchomiony przez orkiestrator `relay-run` (agent `relay-runner`, prompt mówi „tryb subagenta”) → stosuj sekcję „Tryb subagenta” na końcu; ma pierwszeństwo przed każdym „zapytaj” i przed punktem 8.
+
 ## 1. Ustal krok
 
 - Podana ścieżka `<slug>.STEP{N}.md` → ten krok.
@@ -57,3 +59,15 @@ Krótko dla użytkownika: co zrobiono, wyniki weryfikacji, odchylenia, sprawy do
 `Nowa sesja: /relay-step docs/plans/<slug>/<slug>.STEP{N+1}.md` albo `/relay-review docs/plans/<slug>/<slug>.md`.
 
 Commit tylko na prośbę użytkownika.
+
+## Tryb subagenta
+
+Nie masz kontaktu z użytkownikiem. Orkiestrator przekaże mu twoje pytania, zapisze odpowiedzi w planie i uruchomi świeżą sesję tego samego kroku.
+
+- **Każde „zapytaj”** (punkty 1, 3, 4) → dopisz w „Przebieg” wpis `PYTANIE Q<n>`: pytanie, kontekst, opcje ze skutkami, rekomendacja oraz stan pracy — co zrobione, co czeka na odpowiedź. Zatrzymaj się i zwróć „Wynik kroku” (kontrakt) ze statusem `PYTANIE`. Nie wybieraj opcji za użytkownika i nie zgaduj odpowiedzi.
+- **Wznowienie po odpowiedzi:** orkiestrator zapisał ją w „Decyzje” i w „Przebieg” — przeczytaj obie i kontynuuj jak przy wznowieniu z punktu 3.
+- **Potrzebny człowiek** (weryfikacja ręczna, urządzenie, dostęp, rozjazd stanu repozytorium) → wpis w „Przebieg” i status `BLOKADA` z opisem, co ma zrobić użytkownik i jaki wynik podać.
+- **Punkt 1:** wypada review → status `REVIEW`, nie ładuj `relay-review`.
+- **Punkt 4, krok za duży** → po zawężeniu i handoffie `{N}b` status `CZĘŚCIOWY`.
+- **Punkt 8** zastępuje „Wynik kroku” ze statusem `WYKONANY` (po punktach 5–7): bez pytania o commit i bez polecenia startu. Nie commituj — komunikat podaj w polu `Commit`.
+- Nie uruchamiaj subagentów i nie zaczynaj następnego kroku.
