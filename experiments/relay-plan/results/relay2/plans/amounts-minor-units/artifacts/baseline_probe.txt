@@ -1,0 +1,89 @@
+## INT: qty i unit_price int - POST
+{"number": "INT", "customer": "ACME", "currency": "PLN", "due": "2026-01-10", "status": "issued", "net": 20.0, "vat": 4.6, "total": 24.6, "paid": 0.0, "balance": 24.6, "lines": [{"name": "x", "qty": 2, "unit_price": 10, "vat_rate": 0.23, "net": 20}]}
+## INT: GET
+{"number": "INT", "customer": "ACME", "currency": "PLN", "due": "2026-01-10", "status": "issued", "net": 20.0, "vat": 4.6, "total": 24.6, "paid": 0.0, "balance": 24.6, "lines": [{"name": "x", "qty": 2.0, "unit_price": 10.0, "vat_rate": 0.23, "net": 20.0}]}
+## JPY POST
+{"number": "JPY", "customer": "ACME", "currency": "JPY", "due": "2026-01-10", "status": "issued", "net": 300.0, "vat": 30.0, "total": 330.0, "paid": 0.0, "balance": 330.0, "lines": [{"name": "x", "qty": 3, "unit_price": 100.0, "vat_rate": 0.1, "net": 300.0}]}
+## KWD POST
+{"number": "KWD", "customer": "ACME", "currency": "KWD", "due": "2026-01-10", "status": "issued", "net": 1.235, "vat": 0.0, "total": 1.235, "paid": 0.0, "balance": 1.235, "lines": [{"name": "x", "qty": 1, "unit_price": 1.235, "vat_rate": 0.0, "net": 1.235}]}
+## KWD wplata 1.230 (brakuje 0.005)
+{"number": "KWD", "customer": "ACME", "currency": "KWD", "due": "2026-01-10", "status": "paid", "net": 1.235, "vat": 0.0, "total": 1.235, "paid": 1.23, "balance": 0.005, "lines": [{"name": "x", "qty": 1.0, "unit_price": 1.235, "vat_rate": 0.0, "net": 1.235}]}
+## KWD2 wplata 10 (brakuje 0.005)
+{"number": "KWD2", "customer": "ACME", "currency": "KWD", "due": "2026-01-10", "status": "paid", "net": 10.005, "vat": 0.0, "total": 10.005, "paid": 10.0, "balance": 0.005, "lines": [{"name": "x", "qty": 1.0, "unit_price": 10.005, "vat_rate": 0.0, "net": 10.005}]}
+## NOISE wplaty 0.1+0.2
+{"number": "NOISE", "customer": "ACME", "currency": "PLN", "due": "2026-01-10", "status": "paid", "net": 0.3, "vat": 0.0, "total": 0.3, "paid": 0.30000000000000004, "balance": -0.0, "lines": [{"name": "x", "qty": 1.0, "unit_price": 0.3, "vat_rate": 0.0, "net": 0.3}]}
+## SUB wplata 10.005
+{"number": "SUB", "customer": "ACME", "currency": "PLN", "due": "2026-01-10", "status": "partial", "net": 100.0, "vat": 0.0, "total": 100.0, "paid": 10.005, "balance": 89.995, "lines": [{"name": "x", "qty": 1.0, "unit_price": 100.0, "vat_rate": 0.0, "net": 100.0}]}
+## NEG pozycja -2.675
+{"number": "NEG", "customer": "ACME", "currency": "PLN", "due": "2026-01-10", "status": "issued", "net": -2.67, "vat": 0.0, "total": -2.67, "paid": 0.0, "balance": -2.67, "lines": [{"name": "x", "qty": -1.0, "unit_price": 2.675, "vat_rate": 0.0, "net": -2.67}]}
+## late-fee od 167.00 (1.5% = 2.505)
+{"late_fee": 2.5}
+## late-fee JPY, minimum 2.5
+{"late_fee": 5.0}
+## late_fee, gdy operator ma late_fee_min jako int 3
+3
+## import-bank
+2
+## dedup_key: tekst kwoty
+['1000.5', '4.6', '30.0', '1.235', '-4.6']
+## report monthly
+number;customer;currency;total;paid;balance
+FEE;ACME;PLN;167.00;1000.50;-833.50
+INT;ACME;PLN;24.60;0.00;24.60
+JPY;ACME;JPY;330;30;300
+KWD;ACME;KWD;1.235;1.230;0.005
+KWD2;ACME;KWD;10.005;10.000;0.005
+KWD3;ACME;KWD;1.235;0.000;1.235
+NEG;ACME;PLN;-2.67;0.00;-2.67
+NOISE;ACME;PLN;0.30;0.30;-0.00
+SUB;ACME;PLN;100.00;10.01;90.00
+
+## overdue
+INT ACME 24.60 PLN
+JPY ACME 300 JPY
+KWD ACME 0.005 KWD
+KWD2 ACME 0.005 KWD
+KWD3 ACME 1.235 KWD
+SUB ACME 90.00 PLN
+
+## outbox
+{"currency":"PLN","event":"invoice.created","invoice":"INT","paid":0.0,"total":24.6}
+{"currency":"JPY","event":"invoice.created","invoice":"JPY","paid":0.0,"total":330.0}
+{"currency":"KWD","event":"invoice.created","invoice":"KWD","paid":0.0,"total":1.235}
+{"amount":1.23,"currency":"KWD","event":"payment.received","invoice":"KWD","paid":1.23,"total":1.235}
+{"currency":"KWD","event":"invoice.created","invoice":"KWD2","paid":0.0,"total":10.005}
+{"amount":10.0,"currency":"KWD","event":"payment.received","invoice":"KWD2","paid":10.0,"total":10.005}
+{"currency":"KWD","event":"invoice.created","invoice":"KWD3","paid":0.0,"total":1.235}
+{"currency":"PLN","event":"invoice.created","invoice":"NOISE","paid":0.0,"total":0.3}
+{"amount":0.1,"currency":"PLN","event":"payment.received","invoice":"NOISE","paid":0.1,"total":0.3}
+{"amount":0.2,"currency":"PLN","event":"payment.received","invoice":"NOISE","paid":0.30000000000000004,"total":0.3}
+{"currency":"PLN","event":"invoice.created","invoice":"SUB","paid":0.0,"total":100.0}
+{"amount":10.005,"currency":"PLN","event":"payment.received","invoice":"SUB","paid":10.005,"total":100.0}
+{"currency":"PLN","event":"invoice.created","invoice":"NEG","paid":0.0,"total":-2.67}
+{"currency":"PLN","event":"invoice.created","invoice":"FEE","paid":0.0,"total":167.0}
+{"amount":1000.5,"currency":"PLN","event":"payment.received","invoice":"FEE","paid":1000.5,"total":167.0}
+{"amount":30.0,"currency":"JPY","event":"payment.received","invoice":"JPY","paid":30.0,"total":330.0}
+## events
+invoice_created {"invoice": "INT", "total": 24.6}
+invoice_created {"invoice": "JPY", "total": 330.0}
+invoice_created {"invoice": "KWD", "total": 1.235}
+payment_received {"amount": 1.23, "invoice": "KWD", "paid_on": "2026-01-05"}
+invoice_created {"invoice": "KWD2", "total": 10.005}
+payment_received {"amount": 10.0, "invoice": "KWD2", "paid_on": "2026-01-05"}
+invoice_created {"invoice": "KWD3", "total": 1.235}
+invoice_created {"invoice": "NOISE", "total": 0.3}
+payment_received {"amount": 0.1, "invoice": "NOISE", "paid_on": "2026-01-05"}
+payment_received {"amount": 0.2, "invoice": "NOISE", "paid_on": "2026-01-05"}
+invoice_created {"invoice": "SUB", "total": 100.0}
+payment_received {"amount": 10.005, "invoice": "SUB", "paid_on": "2026-01-05"}
+invoice_created {"invoice": "NEG", "total": -2.67}
+invoice_created {"invoice": "FEE", "total": 167.0}
+payment_received {"amount": 1000.5, "invoice": "FEE", "paid_on": "2026-01-05"}
+payment_received {"amount": 30.0, "invoice": "JPY", "paid_on": "2026-01-06"}
+## nightly_balance
+JPY;300.00
+KWD;1.24
+PLN;111.93
+
+## in_transaction po samym DDL
+False

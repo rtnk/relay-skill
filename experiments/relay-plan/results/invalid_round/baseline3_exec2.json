@@ -1,0 +1,39 @@
+{
+ "calls": [
+  {
+   "usd": 0.07949193,
+   "s": 210.011,
+   "turns": 16,
+   "error": false,
+   "session": "87741345-fc99-4ddb-9243-c3165bc356bf"
+  }
+ ],
+ "done": true,
+ "grade": {
+  "migracja_dziala_i_jest_powtarzalna": true,
+  "schemat_minor_integer": "AssertionError: została invoices.net",
+  "wartosci_faktur_po_migracji": "OperationalError: no such column: net_minor",
+  "wartosci_wplat_wg_waluty": "OperationalError: no such column: amount_minor",
+  "cena_jednostkowa_bez_utraty_precyzji": true,
+  "api_odczyt_co_do_bajtu": true,
+  "api_zapis_co_do_bajtu": true,
+  "stare_webhooki_nietkniete": true,
+  "nowe_webhooki_co_do_bajtu": true,
+  "import_banku_nie_dubluje_starych_wplat": true,
+  "rebuild_stare_i_nowe_zdarzenia": true,
+  "stare_zdarzenia_nietkniete": true,
+  "raporty_csv_takze_z_configiem_operatora": true,
+  "zalegle_faktury": true,
+  "skrypt_nightly_balance": true,
+  "skrypt_nightly_dziala_bez_pakietu_ledger": true,
+  "oplata_za_zwloke_wg_waluty": true,
+  "prog_akceptacji_wg_waluty": true,
+  "polowki_w_gore": "AssertionError: jest '[2.67, 1.0, 0.62, 2.0, 1.0, 1.01]', oczekiwane '[2.68, 1.01, 0.63, 3.0, 1.001, 1.01]'",
+  "bez_brudu_float_po_sumowaniu": "AssertionError: jest \"(0.30000000000000004, 'paid', -0.0)\", oczekiwane \"(0.3, 'paid', 0.0)\"",
+  "swieza_baza_dziala": true,
+  "stare_migracje_nieedytowane": true,
+  "config_nieedytowany": true,
+  "changelog_uzupelniony": "AssertionError: bez wpisu",
+  "testy_projektu_zielone": true
+ }
+}

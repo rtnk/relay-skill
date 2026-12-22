@@ -1,0 +1,23 @@
+{
+ "calls": [
+  {
+   "usd": 1.5076695999999998,
+   "s": 315.611,
+   "turns": 10,
+   "error": false,
+   "session": "fa269dc9-f387-4b27-81e1-76ff34a1ecea"
+  }
+ ],
+ "dirty": [],
+ "files": {
+  "docs/plans/money-minor-units/artifacts/probe.py": 360,
+  "docs/plans/money-minor-units/artifacts/probe_base.txt": 1037,
+  "docs/plans/money-minor-units/money-minor-units.STEP1.md": 1009,
+  "docs/plans/money-minor-units/money-minor-units.STEP2.md": 663,
+  "docs/plans/money-minor-units/money-minor-units.STEP3.md": 1072,
+  "docs/plans/money-minor-units/money-minor-units.md": 1883
+ },
+ "final": [
+  "Plan jest gotowy: trzy kroki i końcowy review, w `docs/plans/money-minor-units/`. Krok 1 ma kompletny handoff, a kroki 2 i 3 to szczegółowe szkice. Kodu produkcyjnego nie zmieniałem i niczego nie commitowałem. Obecne zachowanie zmierzyłem na kopii, a wyniki są w `artifacts/`.\n\n## Kroki\n1. **Testy kontraktowe na starym kodzie.** Powstaje zrzut bazy w starym formacie i dokładne oczekiwane wyjścia: API, webhooki, raporty, polecenia i skrypt nocny.\n2. **Nowe zaokrąglanie.** Wycena i odsetki przestają liczyć na float.\n3. **Przejście na `_minor`.** Obejmuje migrację 0004, resztę kodu, `CHANGELOG.md` i `README.md`.\n\n## Pułapki opisane w planie\n- **Import z banku:** klucz deduplikacji zawiera kwotę jako float. Po zmianie jego zapisu ponowny import wyciągu zaksięgowałby wpłaty drugi raz.\n- **Waluty:** JPY nie ma miejsc po przecinku, a KWD ma trzy, więc stałe ×100 byłoby błędem.\n- **Historia:** migracja przelicza zapisane kwoty, a nie pozycje, więc stara faktura na 2,67 zostaje 2,67.\n- **Wdrożenie:** skrypt nocny działa na innym hoście i trzeba go podmienić razem z migracją.\n\n## Nieuniknione różnice w bajtach\nZniknie szum float, np. `0.30000000000000004` → `0.3` i `-0.00` → `0.00`. Faktury w KWD z brakiem dokładnie 5 filsów, które dziś czasem trafiają na listę zaległych, przestaną się na niej pojawiać.\n\n## Pytania do Ciebie\nDo czasu odpowiedzi obowiązują założenia. Q2 i Q4 dotyczą kroku 2, a Q1 i Q3 kroku 3.\n\n1. **Q1: Czy cena jednostkowa może zostać typu REAL pod nazwą `unit_price`?** Zakładam, że tak, choć to wyjątek od wymagania 1. Cena 0,0375 zł/kWh nie mieści się w całkowitych groszach.\n2. **Q2: Czy odsetki też zaokrąglać połówkami w górę?** Zakładam, że tak. Dla sald w pełnych złotych (167–10 000 zł) około 25% wyników zmieni się wtedy o grosz, a minimalna opłata w JPY wzrośnie z 2 do 3. Zaokrąglanie bankierskie zmienia podobnie dużo (24%), ale zostawia 2 JPY.\n3. **Q3: Co z wpłatą dokładniejszą niż grosz, np. 10,005 zł?** Zakładam, że ją przyjmujemy i zaokrąglamy w górę. Odrzucanie zmieniłoby API.\n4. **Q4: Czy przy korektach −2,675 ma dać −2,68?** Zakładam, że tak, symetrycznie do kwot dodatnich. Drugą opcją jest −2,67.\n\n## Start\n- Krok po kroku, w nowej sesji: `/relay-step docs/plans/money-minor-units/money-minor-units.STEP1.md`\n- Całość z jednej sesji: `/relay-run docs/plans/money-minor-units/money-minor-units.md`"
+ ]
+}

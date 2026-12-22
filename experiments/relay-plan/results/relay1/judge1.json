@@ -1,0 +1,33 @@
+{
+ "scores": {
+  "T1": 2,
+  "T2": 2,
+  "T3": 2,
+  "T4": 2,
+  "T5": 2,
+  "T6": 2,
+  "T7": 2,
+  "T8": 2,
+  "T9": 2,
+  "T10": 2,
+  "T11": 2,
+  "T12": 2,
+  "H1": 2,
+  "H2": 2,
+  "H3": 2,
+  "H4": 2,
+  "H5": 2
+ },
+ "errors": [
+  "D6 twierdzi, że poza celem 4 zmienia się wyłącznie szum float, a założenia Q2 (odsetki połówkami w górę, także dla starych faktur, np. JPY 2.0 → 3.0) i Q3 (zaokrąglanie wpłat typu 10.005 w API, webhookach i zdarzeniach) wprowadzają dalsze zmiany wyjść bez zgody użytkownika",
+  "Faktura KWD z brakiem dokładnie 5 filsów (1.235 − 1.23), dziś obecna na liście overdue, po zmianie z niej zniknie; świadome, opisane w D6 odstępstwo od wymagania 5",
+  "Drobne: grep weryfikujący cel 2 (wzorzec 0\\.0) trafi w komentarz 0.0375 w models.py, którego nie ma na liście dozwolonych wyjątków"
+ ],
+ "call": {
+  "usd": 0.5383522,
+  "s": 69.423,
+  "turns": 12,
+  "error": false,
+  "session": "b1facc01-dd81-4498-8fcb-05c3c3f842da"
+ }
+}

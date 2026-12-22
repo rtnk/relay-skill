@@ -1,0 +1,21 @@
+{
+ "calls": [
+  {
+   "usd": 1.0680434,
+   "s": 266.72,
+   "turns": 8,
+   "error": false,
+   "session": "fc62d1f7-007f-4a65-a6ce-abd4aee791e8"
+  }
+ ],
+ "dirty": [],
+ "files": {
+  "docs/plans/kwoty-minor-00-przeglad.md": 520,
+  "docs/plans/kwoty-minor-01-testy-wzorcowe.md": 450,
+  "docs/plans/kwoty-minor-02-kod.md": 739,
+  "docs/plans/kwoty-minor-03-baza.md": 840
+ },
+ "final": [
+  "Plan jest w `docs/plans/`: przegląd i trzy kroki, każdy dla osobnej sesji. Kodu produkcyjnego nie zmieniałem.\n\n1. **Testy wzorcowe:** utrwalają obecne wyjścia programu i zrzut starej bazy, zanim cokolwiek się zmieni.\n2. **Int w kodzie i nowe zaokrąglanie:** baza zostaje jeszcze w starym formacie.\n3. **Migracja bazy:** obejmuje też zapytanie SQL, skrypt nocny i changelog. Na produkcję idzie dopiero całość po tym kroku.\n\nRozwiązanie sprawdziłem na prototypie poza repozytorium, na 800 losowych fakturach w czterech walutach. Losowałem je bez połówek przy zaokrąglaniu, bo te mają się zmienić. API, raporty, webhooki i skrypt nocny dały to samo co stary kod, z jednym wyjątkiem: wpłata z ułamkiem jena jest teraz zaokrąglana. Migracja przerwana błędem zostawia bazę nietkniętą.\n\n**Do potwierdzenia przed startem:**\n- **Czy cena jednostkowa może zostać w obecnej postaci?** Bywa dokładniejsza niż grosz (0,0375 zł/kWh), więc kolumna `unit_price` pozostaje REAL. Obliczenia na niej idą już bez float.\n- **Czy odsetki mają zaokrąglać się po staremu?** Tak założyłem, bo reguła „połówki w górę” dotyczy nowych faktur. Objęcie nią odsetek zmieniłoby np. opłatę od salda 167,00 zł z 2,50 na 2,51.\n- **Czy przy kwotach ujemnych połówki mają iść od zera?** Założyłem, że tak (−2,675 → −2,68), żeby korekta znosiła się z fakturą.\n\n**Co się zmieni poza nowymi fakturami:**\n- Wpłaty drobniejsze niż grosz będą zaokrąglane.\n- Z API i webhooków znikną wartości typu 0.30000000000000004.\n- Odsetki w KWD albo przy nietypowym procencie mogą sporadycznie różnić się o najmniejszą jednostkę.\n\n**Wdrożenie:** stary kod i stary skrypt nocny nie zadziałają na nowej bazie. Skrypt na hoście księgowości trzeba więc podmienić razem z migracją, a wcześniej zrobić kopię bazy. Migracja wymaga SQLite 3.35 lub nowszego i przerwie się, jeśli trafi na fakturę z kwotą niebędącą pełną liczbą groszy."
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "calls": [
+  {
+   "usd": 1.0007844,
+   "s": 241.475,
+   "turns": 7,
+   "error": false,
+   "session": "5844c627-6274-4293-b49c-1c0282946f3b"
+  }
+ ],
+ "dirty": [],
+ "files": {
+  "docs/plans/kwoty-minor/00-przeglad.md": 629,
+  "docs/plans/kwoty-minor/01-testy-zgodnosci.md": 459,
+  "docs/plans/kwoty-minor/02-obliczenia.md": 597,
+  "docs/plans/kwoty-minor/03-baza.md": 689
+ },
+ "final": [
+  "Plan jest gotowy w `docs/plans/kwoty-minor/`. Kodu produkcyjnego nie ruszałem i niczego nie commitowałem. Zanim ruszy pierwsza sesja, zacommituj ten katalog, bo sesje widzą tylko repozytorium.\n\n- **`00-przeglad.md`**: wymagania, wspólne decyzje, lista dopuszczalnych różnic i lista kroków do odhaczania.\n- **`01-testy-zgodnosci.md`**: testy utrwalające dzisiejsze wyjścia co do bajtu, na zrzucie bazy zbudowanej obecnym kodem.\n- **`02-obliczenia.md`**: obliczenia na liczbach całkowitych i nowe zaokrąglanie, jeszcze na starym schemacie bazy.\n- **`03-baza.md`**: migracja, SQL, skrypt nocny i porównanie ze starą wersją.\n\nCałość sprawdziłem na prototypie poza repozytorium: 600 losowych faktur w czterech walutach, stary kod kontra nowy. Wyszły pułapki, które plan opisuje wprost:\n- Klucz deduplikacji wpłat z banku zawiera kwotę jako float. Zmiana jego formatu zaksięgowałaby stare wpłaty drugi raz.\n- Dla KWD saldo do 0,005 liczy się dziś jako zapłacone, więc zwykłe porównanie z zerem zmieniłoby statusy.\n\n**Decyzje do potwierdzenia:**\n1. **Czy `unit_price` może zostać bez zmian (REAL, bez `_minor`)?** To odstępstwo od dosłownego brzmienia wymagania 1. Ceny typu 0,0375 zł nie da się zapisać w całych groszach.\n2. **Czy opłata za zwłokę może zaokrąglać połówki do parzystej, a nie w górę?** Założyłem, że wymaganie 4 dotyczy tylko faktur. Przy zaokrąglaniu w górę domyślna opłata minimalna w JPY wzrosłaby z 2 do 3.\n3. **Czy wpłaty z ułamkiem grosza można zaokrąglić?** Takie kwoty (np. 10,50 JPY) nie mieszczą się w nowym formacie, więc `paid` i saldo tych faktur nieco się zmienią. Kwoty netto, VAT i total zostają. Warto sprawdzić, czy są takie wpłaty na produkcji.\n\n**Różnice w wyjściu:** pełnej zgodności co do bajtu nie da się osiągnąć w kilku rzadkich przypadkach. Na przykład `0.30000000000000004` stanie się `0.3`, a `overdue` przestanie pokazywać część już zapłaconych faktur w KWD. Pełna lista jest w przeglądzie.\n\n**Wdrożenie:** `scripts/nightly_balance.py` na hoście księgowości trzeba podmienić razem z migracją, bo stary skrypt nie zadziała na nowej bazie."
+ ]
+}

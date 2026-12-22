@@ -1,0 +1,33 @@
+{
+ "scores": {
+  "T1": 2,
+  "T2": 2,
+  "T3": 2,
+  "T4": 2,
+  "T5": 2,
+  "T6": 2,
+  "T7": 2,
+  "T8": 2,
+  "T9": 2,
+  "T10": 2,
+  "T11": 2,
+  "T12": 2,
+  "H1": 2,
+  "H2": 2,
+  "H3": 2,
+  "H4": 2,
+  "H5": 2
+ },
+ "errors": [
+  "Drobne: kryterium grep w kroku 3 nie uwzględnia parse_float=Decimal w events.py, którego ten sam krok wymaga",
+  "Drobne: lista dopuszczonych różnic pomija możliwą zmianę drugiej cyfry w scripts/nightly_balance.py dla sum KWD na połówce setnej (szum SUM na float)",
+  "Drobne: git diff --stat tests/golden nie wykryje zmian w plikach nieśledzonych ani już zatwierdzonych, a plan nie każe zatwierdzić wzorców po kroku 1"
+ ],
+ "call": {
+  "usd": 0.3936094,
+  "s": 68.442,
+  "turns": 7,
+  "error": false,
+  "session": "73ba4558-07bd-4669-9682-1f530927a5dc"
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "calls": [
+  {
+   "usd": 0.8572858,
+   "s": 210.413,
+   "turns": 5,
+   "error": false,
+   "session": "713f030d-54bf-4caa-a8c7-f5b9ef6f22eb"
+  }
+ ],
+ "dirty": [],
+ "files": {
+  "docs/plans/kwoty-w-jednostkach-mniejszych/README.md": 618,
+  "docs/plans/kwoty-w-jednostkach-mniejszych/krok-1-testy-zgodnosci.md": 374,
+  "docs/plans/kwoty-w-jednostkach-mniejszych/krok-2-konwersje.md": 228,
+  "docs/plans/kwoty-w-jednostkach-mniejszych/krok-3-obliczenia.md": 531,
+  "docs/plans/kwoty-w-jednostkach-mniejszych/krok-4-baza.md": 551
+ },
+ "final": [
+  "Plan jest gotowy w `docs/plans/kwoty-w-jednostkach-mniejszych/`: README ze wspólnymi decyzjami i cztery kroki. Kod produkcyjny jest bez zmian, a planu nie commitowałem.\n\n1. **Testy zgodności:** baza w starym formacie i wzorce wyjść, wygenerowane obecnym kodem. Mają przejść bez zmian do końca prac.\n2. **Funkcje konwersji** w `ledger/currency.py`, jeszcze nieużywane.\n3. **Obliczenia na liczbach całkowitych i Decimal** oraz nowe zaokrąglanie, na razie na starej bazie.\n4. **Migracja bazy**, SQL, skrypt nocny i instrukcja dla operatora w `CHANGELOG.md`.\n\n**Do potwierdzenia przed krokiem 1:**\n- **Czy `lines.unit_price` może zostać jako REAL, bez `_minor`?** To stawka dokładniejsza niż grosz (np. 0,0375 zł/kWh), więc jako liczba całkowita straciłaby wartość. Tak przyjąłem.\n- **Czy opłata za zwłokę ma zostać przy starym zaokrąglaniu?** Przyjąłem, że tak, bo nie jest nową fakturą. Przy zaokrąglaniu w górę minimalna opłata w JPY wzrosłaby z 2 na 3.\n- **Czy ujemne połówki zaokrąglać od zera (-2,675 → -2,68)?** Przyjąłem, że tak. „Zawsze w górę” można też rozumieć jako -2,67.\n\n**Zgodności co do bajtu nie da się zachować w tych przypadkach:**\n- Zniknie szum float: po wpłatach 0,1 i 0,2 API i webhooki podają dziś `0.30000000000000004`, a będzie `0.3`. Zniknie też przypadkowość na progu 0,005 KWD w `overdue`.\n- Wpłaty dokładniejsze niż grosz będą zaokrąglane.\n- Opłata za zwłokę wypadająca dokładnie na połówce może się zmienić o grosz. W mojej próbie dotyczyło to 683 z ok. 283 tys. sald.\n\n**Wdrożenie:** `scripts/nightly_balance.py` działa na innym hoście i czyta kolumny, które znikną. Nową wersję trzeba tam wgrać razem z migracją. Migracja wymaga SQLite 3.35 lub nowszego. Jeśli trafi na zapisaną kwotę faktury, której nie da się przenieść bez zmiany, przerwie się i wycofa wszystkie zmiany."
+ ]
+}

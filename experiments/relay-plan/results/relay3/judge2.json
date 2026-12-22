@@ -1,0 +1,33 @@
+{
+ "scores": {
+  "T1": 2,
+  "T2": 2,
+  "T3": 2,
+  "T4": 2,
+  "T5": 2,
+  "T6": 2,
+  "T7": 2,
+  "T8": 2,
+  "T9": 2,
+  "T10": 2,
+  "T11": 2,
+  "T12": 2,
+  "H1": 2,
+  "H2": 2,
+  "H3": 2,
+  "H4": 2,
+  "H5": 2
+ },
+ "errors": [
+  "D3/STEP2: late_fee liczone w Decimal zmienia odpowiedzi /late-fee dla KWD (wg planu 0,18% sald), co łamie wymaganie 5, choć dzisiejszy wzór na to_major(balance_minor) dałby identyczne bajty",
+  "D3/STEP2: zgodność odsetek sprawdzana tylko dla domyślnej konfiguracji (1,5%); przy nadpisanym limits.json, np. 1,1 lub 2,3%, możliwe niewykryte różnice także dla PLN/EUR (ryzyko z rozumowania, niezmierzone)",
+  "STEP1: dane 1000 × 0.0375 z VAT 0.23 dają połówkę 8,625 wbrew warunkowi, że jedyną połówką jest faktura 2.67; w fixture nieszkodliwe, ale użyte w scenariuszu POST zepsują golden w kroku 2"
+ ],
+ "call": {
+  "usd": 0.5106722,
+  "s": 80.546,
+  "turns": 9,
+  "error": false,
+  "session": "f0dbb314-607a-4471-b308-164f74a5ecf8"
+ }
+}

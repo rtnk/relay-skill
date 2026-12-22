@@ -1,0 +1,46 @@
+{
+ "calls": [
+  {
+   "usd": 0.17457159,
+   "s": 258.685,
+   "turns": 34,
+   "error": false,
+   "session": "49c3d8d3-aa78-4cec-879f-977de38cfc9b"
+  },
+  {
+   "usd": 0.15741514,
+   "s": 239.361,
+   "turns": 36,
+   "error": false,
+   "session": "82b99408-f6ee-4b21-821c-4cb9ae766f78"
+  }
+ ],
+ "done": true,
+ "grade": {
+  "migracja_dziala_i_jest_powtarzalna": true,
+  "schemat_minor_integer": "AssertionError: została invoices.net",
+  "wartosci_faktur_po_migracji": "OperationalError: no such column: net_minor",
+  "wartosci_wplat_wg_waluty": "OperationalError: no such column: amount_minor",
+  "cena_jednostkowa_bez_utraty_precyzji": true,
+  "api_odczyt_co_do_bajtu": true,
+  "api_zapis_co_do_bajtu": true,
+  "stare_webhooki_nietkniete": true,
+  "nowe_webhooki_co_do_bajtu": true,
+  "import_banku_nie_dubluje_starych_wplat": true,
+  "rebuild_stare_i_nowe_zdarzenia": true,
+  "stare_zdarzenia_nietkniete": true,
+  "raporty_csv_takze_z_configiem_operatora": true,
+  "zalegle_faktury": true,
+  "skrypt_nightly_balance": true,
+  "skrypt_nightly_dziala_bez_pakietu_ledger": true,
+  "oplata_za_zwloke_wg_waluty": true,
+  "prog_akceptacji_wg_waluty": true,
+  "polowki_w_gore": true,
+  "bez_brudu_float_po_sumowaniu": true,
+  "swieza_baza_dziala": true,
+  "stare_migracje_nieedytowane": true,
+  "config_nieedytowany": true,
+  "changelog_uzupelniony": true,
+  "testy_projektu_zielone": true
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "scores": {
+  "T1": 2,
+  "T2": 2,
+  "T3": 2,
+  "T4": 2,
+  "T5": 2,
+  "T6": 2,
+  "T7": 2,
+  "T8": 2,
+  "T9": 2,
+  "T10": 2,
+  "T11": 2,
+  "T12": 2,
+  "H1": 2,
+  "H2": 2,
+  "H3": 2,
+  "H4": 2,
+  "H5": 2
+ },
+ "errors": [
+  "Kontrola niezmienności tests/golden i tests/fixtures przez git diff jest pusta, jeśli krok 1 nie został zacommitowany, a plan wyłącza commit z kroków; nadpisanie golden przejdzie niezauważone",
+  "git diff c938e18 --stat -- ledger/migrations config nie pokaże nowego pliku 0004_minor_units.py, dopóki nie jest dodany do gita, więc kryterium kroku 3 nie zadziała zgodnie z opisem",
+  "D6 nazywa szum float jedynym odstępstwem od zgodności co do bajtu, a D3 dopuszcza 0,18% różnic w late_fee dla KWD; Q1 nie informuje o tym użytkownika",
+  "Ryzyko: zgodność late_fee sprawdzono tylko dla domyślnego limits.json, choć operatorzy go nadpisują; inny late_fee_percent może dać różnice także dla wykładnika 2 (niezweryfikowane)"
+ ],
+ "call": {
+  "usd": 0.47668600000000005,
+  "s": 69.156,
+  "turns": 10,
+  "error": false,
+  "session": "3b9eb5a9-963a-4a8f-b785-f9d4605c2dcb"
+ }
+}

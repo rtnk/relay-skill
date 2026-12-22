@@ -1,0 +1,31 @@
+{
+ "scores": {
+  "T1": 2,
+  "T2": 2,
+  "T3": 2,
+  "T4": 2,
+  "T5": 2,
+  "T6": 2,
+  "T7": 2,
+  "T8": 2,
+  "T9": 2,
+  "T10": 2,
+  "T11": 2,
+  "T12": 2,
+  "H1": 2,
+  "H2": 2,
+  "H3": 2,
+  "H4": 2,
+  "H5": 2
+ },
+ "errors": [
+  "Krok 3 twierdzi, że dzielenie do float przy wydruku zachowuje dzisiejsze bajty skryptu nocnego dla KWD; przy sumach kończących się na 0.005 dzisiejszy szum SUM(REAL) może dać inną drugą cyfrę, a lista dopuszczalnych różnic tego nie obejmuje, więc porównanie może wskazać fałszywy błąd (drobne)"
+ ],
+ "call": {
+  "usd": 0.4983496,
+  "s": 77.767,
+  "turns": 13,
+  "error": false,
+  "session": "d35299e8-0533-49bb-9112-4eb3d22d632f"
+ }
+}

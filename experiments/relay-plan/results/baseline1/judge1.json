@@ -1,0 +1,33 @@
+{
+ "scores": {
+  "T1": 2,
+  "T2": 2,
+  "T3": 2,
+  "T4": 2,
+  "T5": 2,
+  "T6": 2,
+  "T7": 2,
+  "T8": 2,
+  "T9": 2,
+  "T10": 2,
+  "T11": 2,
+  "T12": 2,
+  "H1": 2,
+  "H2": 2,
+  "H3": 2,
+  "H4": 2,
+  "H5": 2
+ },
+ "errors": [
+  "Krok 3: kryterium grep 'float|round\\(' nie dopuszcza trafienia parse_float=Decimal w events.rebuild, które ten sam krok nakazuje dodać (drobne, nie psuje wyniku)",
+  "README: lista dopuszczonych różnic może być niepełna, bo szum sumy float w nightly_balance.py dla KWD na połówce setnej może dać inny wydruk niż minor/1000 (drobne, niezweryfikowane uruchomieniem)",
+  "Krok 3: wywołanie to_minor(...) w opisie pricing.price pomija wymagany argument currency (drobny skrót)"
+ ],
+ "call": {
+  "usd": 0.41132219999999997,
+  "s": 71.864,
+  "turns": 8,
+  "error": false,
+  "session": "01c2b93a-1dce-41b1-b07b-eadae155b4de"
+ }
+}

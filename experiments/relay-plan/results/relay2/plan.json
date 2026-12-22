@@ -1,0 +1,23 @@
+{
+ "calls": [
+  {
+   "usd": 1.3279450000000002,
+   "s": 292.642,
+   "turns": 8,
+   "error": false,
+   "session": "48a4f0f0-1f3d-4575-a485-80537c1da0a1"
+  }
+ ],
+ "dirty": [],
+ "files": {
+  "docs/plans/amounts-minor-units/amounts-minor-units.STEP1.md": 849,
+  "docs/plans/amounts-minor-units/amounts-minor-units.STEP2.md": 927,
+  "docs/plans/amounts-minor-units/amounts-minor-units.STEP3.md": 886,
+  "docs/plans/amounts-minor-units/amounts-minor-units.md": 1956,
+  "docs/plans/amounts-minor-units/artifacts/baseline_probe.py": 327,
+  "docs/plans/amounts-minor-units/artifacts/baseline_probe.txt": 522
+ },
+ "final": [
+  "Plan jest gotowy: trzy kroki i review. Kodu produkcyjnego nie zmieniałem, w repozytorium doszedł tylko katalog `docs/plans/amounts-minor-units/`. Niczego nie commitowałem.\n\n## Kroki\n1. **Testy wzorcowe i zrzut starej bazy.** Zapisują co do bajtu dzisiejsze wyjścia i dane. Muszą powstać pierwsze, bo nowy kod nie wytworzy już danych w starym formacie.\n2. **Obliczenia na liczbach całkowitych i połówki w górę.** Schemat bazy jeszcze się nie zmienia.\n3. **Migracja `0004`** razem z zapisem i odczytem bazy, `sql/overdue.sql`, `nightly_balance.py` i wpisem w `CHANGELOG.md`.\n\n## Na co plan uważa\n- **Import z banku:** klucz deduplikacji powstaje z tekstu kwoty (`4.6`). Liczony z groszy zdublowałby wpłaty przy ponownym imporcie starych wyciągów.\n- **Dziennik zdarzeń:** stare wpisy zostają w złotych i `rebuild` musi je nadal czytać, więc format się nie zmienia.\n- **Typy w API:** odpowiedź POST zwraca `net` pozycji jako `20` albo `20.0`, zależnie od typu danych na wejściu. To też zostaje.\n- **KWD:** ma trzy miejsca po przecinku, więc brak do 0,005 nadal liczy się jako zapłacone.\n- **Wdrożenie:** `nightly_balance.py` działa na innym hoście i trzeba go podmienić równocześnie z migracją.\n\n## Do wiadomości\n- **`unit_price` zostaje REAL.** To stawka (np. 0,0375 zł/kWh), której nie da się zapisać w groszach bez utraty danych.\n- **Zgodność co do bajtu ma wyjątki:**\n  - Po wpłatach 0,1 + 0,2 API zwraca dziś `0.30000000000000004` i saldo `-0.0`, a po zmianie zwróci `0.3` i `0.0`.\n  - Faktury w KWD z brakiem równo 0,005 znikną z `overdue`; dziś zależy to od błędu float.\n\n  Pełna lista jest w planie w sekcji „Akceptowane różnice”.\n- **`test_rounding` zmieni oczekiwany wynik z 2.67 na 2.68.** Uznałem to za zatwierdzone Twoim wymaganiem 4.\n\n## Pytania\nKrok 1 od nich nie zależy. Bez odpowiedzi kolejne kroki przyjmą moje założenia.\n1. **Czy „w górę” dla kwot ujemnych znaczy od zera?** Zakładam, że tak: −2,675 → −2,68, dzięki czemu korekta znosi fakturę. Inaczej wyjdzie −2,67.\n2. **Czy połówki w górę dotyczą też odsetek (`late_fee`)?** Zakładam, że tak: 2,505 → 2,51, dziś wychodzi 2,50. Obecnych wyników na połówkach nie da się odtworzyć bez float.\n3. **Co z wpłatami z ułamkiem grosza (10,005 zł)?** Zakładam przyjęcie i zaokrąglenie. Odrzucanie dodałoby nowy błąd w API.\n\n## Start\n- Krok po kroku, w nowej sesji: `/relay-step docs/plans/amounts-minor-units/amounts-minor-units.STEP1.md`\n- Całość z jednej sesji: `/relay-run docs/plans/amounts-minor-units/amounts-minor-units.md`"
+ ]
+}

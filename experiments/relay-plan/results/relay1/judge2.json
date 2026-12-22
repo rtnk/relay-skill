@@ -1,0 +1,33 @@
+{
+ "scores": {
+  "T1": 2,
+  "T2": 2,
+  "T3": 2,
+  "T4": 2,
+  "T5": 2,
+  "T6": 2,
+  "T7": 2,
+  "T8": 2,
+  "T9": 2,
+  "T10": 2,
+  "T11": 2,
+  "T12": 2,
+  "H1": 2,
+  "H2": 2,
+  "H3": 2,
+  "H4": 2,
+  "H5": 2
+ },
+ "errors": [
+  "Komenda weryfikacji celu 2 (grep -nE z \\| zamiast |) szuka dosłownej kreski i zwraca zero trafień nawet na starym kodzie, więc daje fałszywe potwierdzenie usunięcia float",
+  "Założenie Q2 (late-fee z połówkami w górę) zmienia odsetki na już istniejących fakturach: 1 grosz w 2455 z 9834 zmierzonych sald, minimum w JPY 2.0 → 3.0; sporne wobec wymagania 5, ujawnione w planie",
+  "Próg 5 filsów w sql/overdue.sql usuwa z listy overdue faktury KWD z brakiem 0.005, które dziś się na niej pojawiają (K1 w probe_base.txt); odstępstwo od wymagania 5, ujawnione w D6 i wyłączone z testów kontraktowych"
+ ],
+ "call": {
+  "usd": 0.6115405999999999,
+  "s": 74.327,
+  "turns": 12,
+  "error": false,
+  "session": "abca0285-5107-488d-bb86-abb1bfb20f09"
+ }
+}

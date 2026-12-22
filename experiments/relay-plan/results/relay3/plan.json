@@ -1,0 +1,21 @@
+{
+ "calls": [
+  {
+   "usd": 1.4218306,
+   "s": 322.965,
+   "turns": 12,
+   "error": false,
+   "session": "35de88fa-3da2-4c00-87a7-6ca1c5d27961"
+  }
+ ],
+ "dirty": [],
+ "files": {
+  "docs/plans/amounts-minor-units/amounts-minor-units.STEP1.md": 901,
+  "docs/plans/amounts-minor-units/amounts-minor-units.STEP2.md": 822,
+  "docs/plans/amounts-minor-units/amounts-minor-units.STEP3.md": 836,
+  "docs/plans/amounts-minor-units/amounts-minor-units.md": 2181
+ },
+ "final": [
+  "Plan jest gotowy: trzy kroki i review, w `docs/plans/amounts-minor-units/`. Doszedł tylko ten katalog, kod produkcyjny jest bez zmian i nic nie commitowałem. Zachowanie obecnego kodu zmierzyłem na kopii poza repozytorium. Samej migracji nie prototypowałem, jej próba na starej bazie jest w kroku 3.\n\n## Kroki\n1. **Stan wyjściowy:** zrzut bazy utworzonej przez obecny kod i testy porównujące co do bajtu API, webhooki, raporty, polecenia i skrypt nocny.\n2. **Logika na liczbach całkowitych** z nowym zaokrąglaniem, jeszcze na starym schemacie bazy.\n3. **Migracja `0004`**, zapytania SQL, skrypt nocny i instrukcja dla operatora w `CHANGELOG.md`.\n\n## Co łatwo byłoby zepsuć\n- **Podwójne księgowanie:** klucz deduplikacji wpłat z banku powstaje z tekstu kwoty float (`1234.5`). Inny zapis sprawiłby, że stare wpłaty zaksięgują się drugi raz.\n- **Raporty:** formatują tylko wartości float, więc po zmianie na int wypisałyby `2460` zamiast `24.60`, bez błędu.\n- **KWD ma 3 miejsca po przecinku:** próg „zapłacone” 0,005 to tam 5 jednostek, a nie zero.\n- **Dziennik zdarzeń:** stare wpisy mają kwoty w złotych i nie wolno ich zmieniać, więc jego format zostaje.\n- **Wdrożenie:** skrypt nocny działa na innym hoście i trzeba go podmienić w tym samym oknie co migrację.\n\n## Pytania do Ciebie\nŻadne nie wstrzymuje kroku 1, ale najlepiej odpowiedzieć przed krokiem 2.\n\n1. **Czy odsetki za zwłokę mają być zaokrąglane jak dziś?** Założyłem, że tak. „Połówki w górę” zmieniłyby np. minimalne odsetki małych faktur w JPY z `2.0` na `3.0`. W KWD nawet przy tym założeniu ok. 0,2% kwot różni się o 0,001.\n2. **Czy może zniknąć szum float?** Dziś API potrafi zwrócić `0.30000000000000004`, a raport `-0.00`. Po zmianie będzie `0.3` i `0.00`. To odstępstwo od „co do bajtu”, którego przy liczbach całkowitych nie da się uniknąć.\n3. **Co z wpłatą dokładniejszą niż grosz, np. 10,005 zł?** Założyłem zaokrąglenie w górę. Odrzucanie zmieniłoby kontrakt API.\n4. **Czy cena jednostkowa może zostać typu REAL?** Założyłem, że tak, bo `0.0375` zł/kWh nie da się zapisać w groszach.\n5. **Czy kwoty ujemne zaokrąglać symetrycznie (−2,675 → −2,68)?** Założyłem, że tak, żeby korekta dokładnie znosiła fakturę.\n\n## Start\n- Krok po kroku: `/relay-step docs/plans/amounts-minor-units/amounts-minor-units.STEP1.md` w nowej sesji\n- Całość z jednej sesji: `/relay-run docs/plans/amounts-minor-units/amounts-minor-units.md`"
+ ]
+}

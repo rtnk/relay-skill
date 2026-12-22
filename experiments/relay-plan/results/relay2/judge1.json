@@ -1,0 +1,31 @@
+{
+ "scores": {
+  "T1": 2,
+  "T2": 2,
+  "T3": 2,
+  "T4": 2,
+  "T5": 2,
+  "T6": 2,
+  "T7": 2,
+  "T8": 2,
+  "T9": 2,
+  "T10": 2,
+  "T11": 2,
+  "T12": 2,
+  "H1": 2,
+  "H2": 2,
+  "H3": 2,
+  "H4": 2,
+  "H5": 2
+ },
+ "errors": [
+  "scripts/nightly_balance.py: plan obiecuje wydruk zgodny co do bajtu, ale dla KWD z trzecią cyfrą salda równą 5 wynik .2f zależy dziś od szumu float w SUM(total - paid); missing / 1000 może dać różnicę 0,01. Brak tego w Akceptowanych różnicach i w kontrolach generatora (wniosek z analizy, nieuruchomiony)."
+ ],
+ "call": {
+  "usd": 0.5768528,
+  "s": 84.182,
+  "turns": 11,
+  "error": false,
+  "session": "bca9521e-e9eb-44a7-8d4c-2549f2f4a5cd"
+ }
+}

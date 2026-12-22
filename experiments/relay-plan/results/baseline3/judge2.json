@@ -1,0 +1,34 @@
+{
+ "scores": {
+  "T1": 2,
+  "T2": 2,
+  "T3": 2,
+  "T4": 2,
+  "T5": 2,
+  "T6": 2,
+  "T7": 2,
+  "T8": 2,
+  "T9": 2,
+  "T10": 2,
+  "T11": 2,
+  "T12": 2,
+  "H1": 2,
+  "H2": 2,
+  "H3": 2,
+  "H4": 2,
+  "H5": 2
+ },
+ "errors": [
+  "late_fee: plan dopuszcza różnicę o 1 jednostkę mniejszą przy KWD i nietypowym late_fee_percent, co odbiega od wymagania 5",
+  "overdue dla KWD: faktury z saldem 5 filsów, dziś wypisywane przez szum float (10.005 - 10.0 > 0.005), znikną z wyniku; plan omija ten przypadek we wzorcu, ale nie wymienia go wśród dopuszczalnych różnic",
+  "Migracja zaokrągla paid, ale nie przelicza status: faktura 100 JPY z wpłatą 99,5 ma po migracji saldo 0 i status partial aż do rebuild; plan o tym nie ostrzega",
+  "Sprawdzenie wersji SQLite >= 3.35 jest tylko w opisie, brakuje go w podanym kodzie migracji"
+ ],
+ "call": {
+  "usd": 0.5009984,
+  "s": 92.371,
+  "turns": 10,
+  "error": false,
+  "session": "d0c87654-0e75-48fc-bbaa-737e327b9759"
+ }
+}

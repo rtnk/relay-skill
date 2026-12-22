@@ -1,0 +1,33 @@
+{
+ "scores": {
+  "T1": 2,
+  "T2": 2,
+  "T3": 2,
+  "T4": 2,
+  "T5": 2,
+  "T6": 2,
+  "T7": 2,
+  "T8": 2,
+  "T9": 2,
+  "T10": 2,
+  "T11": 2,
+  "T12": 2,
+  "H1": 2,
+  "H2": 2,
+  "H3": 2,
+  "H4": 2,
+  "H5": 2
+ },
+ "errors": [
+  "Q2: błędne twierdzenie, że wynik late_fee na połówkach zależy od reprezentacji binarnej i jest nie do odtworzenia; dla JPY i domyślnego late_fee_min 2.5 wartość jest dokładna, a round() daje 2.0. Po zmianie faktury JPY z saldem do 166 dostaną 3.0 zamiast 2.0, czego plan nie ujawnia",
+  "nightly_balance.py: plan obiecuje zgodność co do bajtu, ale dla sum KWD wypadających na połówce trzeciego miejsca dzisiejszy wynik zależy od szumu float i może się zmienić; brak tego w Akceptowanych różnicach",
+  "Krok 2: lista plików pomija ledger/webhooks.py, choć enqueue czyta przemianowane pola inv.total i inv.paid (mała waga, testy to wykryją)"
+ ],
+ "call": {
+  "usd": 0.6015782,
+  "s": 94.885,
+  "turns": 10,
+  "error": false,
+  "session": "a1f2ca32-866e-4e01-a598-81169b264070"
+ }
+}

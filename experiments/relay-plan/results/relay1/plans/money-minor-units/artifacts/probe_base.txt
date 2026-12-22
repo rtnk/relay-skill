@@ -1,0 +1,144 @@
+POST /invoices {"number":"P1","customer":"ACME","currency":"PLN","due":"2026-01-10","lines":[{"name":"x","qty":2,"unit_price":10,"vat_rate":0.23}]} 
+   -> 201 {"number": "P1", "customer": "ACME", "currency": "PLN", "due": "2026-01-10", "status": "issued", "net": 20.0, "vat": 4.6, "total": 24.6, "paid": 0.0, "balance": 24.6, "lines": [{"name": "x", "qty": 2, "unit_price": 10, "vat_rate": 0.23, "net": 20}]}
+GET /invoices/P1  
+   -> 200 {"number": "P1", "customer": "ACME", "currency": "PLN", "due": "2026-01-10", "status": "issued", "net": 20.0, "vat": 4.6, "total": 24.6, "paid": 0.0, "balance": 24.6, "lines": [{"name": "x", "qty": 2.0, "unit_price": 10.0, "vat_rate": 0.23, "net": 20.0}]}
+POST /invoices {"number":"P2","customer":"ACME","currency":"PLN","due":"2026-01-10","lines":[{"name":"x","qty":1,"unit_price":2.675,"vat_rate":0.0}]} 
+   -> 201 {"number": "P2", "customer": "ACME", "currency": "PLN", "due": "2026-01-10", "status": "issued", "net": 2.67, "vat": 0.0, "total": 2.67, "paid": 0.0, "balance": 2.67, "lines": [{"name": "x", "qty": 1, "unit_price": 2.675, "vat_rate": 0.0, "net": 2.67}]}
+POST /invoices {"number":"P3","customer":"ACME","currency":"PLN","due":"2026-01-10","lines":[{"name":"x","qty":1000,"unit_price":0.0375,"vat_rate":0.23}]} 
+   -> 201 {"number": "P3", "customer": "ACME", "currency": "PLN", "due": "2026-01-10", "status": "issued", "net": 37.5, "vat": 8.62, "total": 46.12, "paid": 0.0, "balance": 46.12, "lines": [{"name": "x", "qty": 1000, "unit_price": 0.0375, "vat_rate": 0.23, "net": 37.5}]}
+POST /invoices {"number":"P4","customer":"ACME","currency":"PLN","due":"2026-01-10","lines":[{"name":"x","qty":1,"unit_price":0.3,"vat_rate":0}]} 
+   -> 201 {"number": "P4", "customer": "ACME", "currency": "PLN", "due": "2026-01-10", "status": "issued", "net": 0.3, "vat": 0.0, "total": 0.3, "paid": 0.0, "balance": 0.3, "lines": [{"name": "x", "qty": 1, "unit_price": 0.3, "vat_rate": 0, "net": 0.3}]}
+POST /invoices/P4/payments {"amount": 0.1, "paid_on":"2026-01-05"} 
+   -> 201 {"number": "P4", "customer": "ACME", "currency": "PLN", "due": "2026-01-10", "status": "partial", "net": 0.3, "vat": 0.0, "total": 0.3, "paid": 0.1, "balance": 0.2, "lines": [{"name": "x", "qty": 1.0, "unit_price": 0.3, "vat_rate": 0.0, "net": 0.3}]}
+POST /invoices/P4/payments {"amount": "0.2", "paid_on":"2026-01-05"} 
+   -> 201 {"number": "P4", "customer": "ACME", "currency": "PLN", "due": "2026-01-10", "status": "paid", "net": 0.3, "vat": 0.0, "total": 0.3, "paid": 0.30000000000000004, "balance": -0.0, "lines": [{"name": "x", "qty": 1.0, "unit_price": 0.3, "vat_rate": 0.0, "net": 0.3}]}
+POST /invoices {"number":"J1","customer":"ACME","currency":"JPY","due":"2026-01-10","lines":[{"name":"x","qty":1,"unit_price":1000,"vat_rate":0.1}]} 
+   -> 201 {"number": "J1", "customer": "ACME", "currency": "JPY", "due": "2026-01-10", "status": "to_approve", "net": 1000.0, "vat": 100.0, "total": 1100.0, "paid": 0.0, "balance": 1100.0, "lines": [{"name": "x", "qty": 1, "unit_price": 1000, "vat_rate": 0.1, "net": 1000}]}
+GET /invoices/J1  
+   -> 200 {"number": "J1", "customer": "ACME", "currency": "JPY", "due": "2026-01-10", "status": "to_approve", "net": 1000.0, "vat": 100.0, "total": 1100.0, "paid": 0.0, "balance": 1100.0, "lines": [{"name": "x", "qty": 1.0, "unit_price": 1000.0, "vat_rate": 0.1, "net": 1000.0}]}
+GET /invoices/J1/late-fee  
+   -> 200 {"late_fee": 16.0}
+POST /invoices {"number":"J2","customer":"ACME","currency":"JPY","due":"2026-01-10","lines":[{"name":"x","qty":1,"unit_price":100,"vat_rate":0.1}]} 
+   -> 201 {"number": "J2", "customer": "ACME", "currency": "JPY", "due": "2026-01-10", "status": "issued", "net": 100.0, "vat": 10.0, "total": 110.0, "paid": 0.0, "balance": 110.0, "lines": [{"name": "x", "qty": 1, "unit_price": 100, "vat_rate": 0.1, "net": 100}]}
+GET /invoices/J2/late-fee  
+   -> 200 {"late_fee": 2.0}
+POST /invoices {"number":"K1","customer":"ACME","currency":"KWD","due":"2026-01-10","lines":[{"name":"x","qty":1,"unit_price":1.235,"vat_rate":0}]} 
+   -> 201 {"number": "K1", "customer": "ACME", "currency": "KWD", "due": "2026-01-10", "status": "issued", "net": 1.235, "vat": 0.0, "total": 1.235, "paid": 0.0, "balance": 1.235, "lines": [{"name": "x", "qty": 1, "unit_price": 1.235, "vat_rate": 0, "net": 1.235}]}
+POST /invoices/K1/payments {"amount": 1.23, "paid_on":"2026-01-05"} 
+   -> 201 {"number": "K1", "customer": "ACME", "currency": "KWD", "due": "2026-01-10", "status": "paid", "net": 1.235, "vat": 0.0, "total": 1.235, "paid": 1.23, "balance": 0.005, "lines": [{"name": "x", "qty": 1.0, "unit_price": 1.235, "vat_rate": 0.0, "net": 1.235}]}
+POST /invoices {"number":"K2","customer":"ACME","currency":"KWD","due":"2026-01-10","lines":[{"name":"x","qty":1,"unit_price":1.245,"vat_rate":0}]} 
+   -> 201 {"number": "K2", "customer": "ACME", "currency": "KWD", "due": "2026-01-10", "status": "issued", "net": 1.245, "vat": 0.0, "total": 1.245, "paid": 0.0, "balance": 1.245, "lines": [{"name": "x", "qty": 1, "unit_price": 1.245, "vat_rate": 0, "net": 1.245}]}
+POST /invoices {"number":"K3","customer":"ACME","currency":"KWD","due":"2026-01-10","lines":[{"name":"x","qty":1,"unit_price":2.345,"vat_rate":0}]} 
+   -> 201 {"number": "K3", "customer": "ACME", "currency": "KWD", "due": "2026-01-10", "status": "issued", "net": 2.345, "vat": 0.0, "total": 2.345, "paid": 0.0, "balance": 2.345, "lines": [{"name": "x", "qty": 1, "unit_price": 2.345, "vat_rate": 0, "net": 2.345}]}
+POST /invoices/K3/payments {"amount": 2.339, "paid_on":"2026-01-05"} 
+   -> 201 {"number": "K3", "customer": "ACME", "currency": "KWD", "due": "2026-01-10", "status": "partial", "net": 2.345, "vat": 0.0, "total": 2.345, "paid": 2.339, "balance": 0.006, "lines": [{"name": "x", "qty": 1.0, "unit_price": 2.345, "vat_rate": 0.0, "net": 2.345}]}
+POST /invoices {"number":"P5","customer":"ACME","currency":"PLN","due":"2026-01-10","lines":[{"name":"x","qty":1,"unit_price":169,"vat_rate":0}]} 
+   -> 201 {"number": "P5", "customer": "ACME", "currency": "PLN", "due": "2026-01-10", "status": "issued", "net": 169.0, "vat": 0.0, "total": 169.0, "paid": 0.0, "balance": 169.0, "lines": [{"name": "x", "qty": 1, "unit_price": 169, "vat_rate": 0, "net": 169}]}
+GET /invoices/P5/late-fee  
+   -> 200 {"late_fee": 2.54}
+POST /invoices {"number":"P6","customer":"ACME","currency":"PLN","due":"2026-01-10","lines":[{"name":"x","qty":1,"unit_price":10,"vat_rate":0}]} 
+   -> 201 {"number": "P6", "customer": "ACME", "currency": "PLN", "due": "2026-01-10", "status": "issued", "net": 10.0, "vat": 0.0, "total": 10.0, "paid": 0.0, "balance": 10.0, "lines": [{"name": "x", "qty": 1, "unit_price": 10, "vat_rate": 0, "net": 10}]}
+POST /invoices/P6/payments {"amount": 10.05, "paid_on":"2026-01-05"} 
+   -> 201 {"number": "P6", "customer": "ACME", "currency": "PLN", "due": "2026-01-10", "status": "paid", "net": 10.0, "vat": 0.0, "total": 10.0, "paid": 10.05, "balance": -0.05, "lines": [{"name": "x", "qty": 1.0, "unit_price": 10.0, "vat_rate": 0.0, "net": 10.0}]}
+GET /invoices/P6/late-fee  
+   -> 200 {"late_fee": 2.5}
+POST /invoices {"number":"P7","customer":"ACME","currency":"PLN","due":"2026-01-10","lines":[{"name":"x","qty":1,"unit_price":500.01,"vat_rate":0}]} 
+   -> 201 {"number": "P7", "customer": "ACME", "currency": "PLN", "due": "2026-01-10", "status": "to_approve", "net": 500.01, "vat": 0.0, "total": 500.01, "paid": 0.0, "balance": 500.01, "lines": [{"name": "x", "qty": 1, "unit_price": 500.01, "vat_rate": 0, "net": 500.01}]}
+GET /invoices/P7/late-fee  
+   -> 200 {"late_fee": 7.5}
+POST /invoices {"number":"P8","customer":"ACME","currency":"PLN","due":"2026-01-10","lines":[{"name":"x","qty":1,"unit_price":1300,"vat_rate":0}]} 
+   -> 201 {"number": "P8", "customer": "ACME", "currency": "PLN", "due": "2026-01-10", "status": "to_approve", "net": 1300.0, "vat": 0.0, "total": 1300.0, "paid": 0.0, "balance": 1300.0, "lines": [{"name": "x", "qty": 1, "unit_price": 1300, "vat_rate": 0, "net": 1300}]}
+import: 2 ponownie: 0
+dedup_key: ['0cb20739e6b7c1524805d6123846b1aacdffc717', '5a8e7d19c4eeadd0af78189a5ded2446668694c0']
+--- report monthly
+number;customer;currency;total;paid;balance
+J1;ACME;JPY;1100;0;1100
+J2;ACME;JPY;110;0;110
+K1;ACME;KWD;1.235;1.230;0.005
+K2;ACME;KWD;1.245;0.000;1.245
+K3;ACME;KWD;2.345;2.339;0.006
+P1;ACME;PLN;24.60;4.60;20.00
+P2;ACME;PLN;2.67;0.00;2.67
+P3;ACME;PLN;46.12;0.00;46.12
+P4;ACME;PLN;0.30;0.30;-0.00
+P5;ACME;PLN;169.00;0.00;169.00
+P6;ACME;PLN;10.00;10.05;-0.05
+P7;ACME;PLN;500.01;0.00;500.01
+P8;ACME;PLN;1300.00;1234.50;65.50
+--- report vat
+number;net;vat;total
+J1;1000;100;1100
+J2;100;10;110
+K1;1.235;0.000;1.235
+K2;1.245;0.000;1.245
+K3;2.345;0.000;2.345
+P1;20.00;4.60;24.60
+P2;2.67;0.00;2.67
+P3;37.50;8.62;46.12
+P4;0.30;0.00;0.30
+P5;169.00;0.00;169.00
+P6;10.00;0.00;10.00
+P7;500.01;0.00;500.01
+P8;1300.00;0.00;1300.00
+--- overdue 2026-01-31
+J1 ACME 1100 JPY
+J2 ACME 110 JPY
+K1 ACME 0.005 KWD
+K2 ACME 1.245 KWD
+K3 ACME 0.006 KWD
+P1 ACME 20.00 PLN
+P2 ACME 2.67 PLN
+P3 ACME 46.12 PLN
+P5 ACME 169.00 PLN
+P7 ACME 500.01 PLN
+P8 ACME 65.50 PLN
+--- outbox
+91fd6ffd991f83ad0ebadabfb03d1469cfcbc60e63c0177badefc6f9ed292562 {"currency":"PLN","event":"invoice.created","invoice":"P1","paid":0.0,"total":24.6}
+7865715337f5cfb0277bc2304c8b12f6d796d8422e672aaa9d55ba6d551e947b {"currency":"PLN","event":"invoice.created","invoice":"P2","paid":0.0,"total":2.67}
+006fb3e1dca6e553c784c3c56840b6895f9caa136a01e4f8a917dffb5b22542b {"currency":"PLN","event":"invoice.created","invoice":"P3","paid":0.0,"total":46.12}
+40453afeacfed97b2ecea3d52b2373a1e4d3820cecbfe1ab23a9d07f52686f77 {"currency":"PLN","event":"invoice.created","invoice":"P4","paid":0.0,"total":0.3}
+f772deb0aebb1b0ee26063467968fc952a9b2df2ee7b6fc7ee14e8df94aad15f {"amount":0.1,"currency":"PLN","event":"payment.received","invoice":"P4","paid":0.1,"total":0.3}
+e6ba1eb214b2d51b489d97c300859d63660d02e3edf1838b66257b2f57d80318 {"amount":0.2,"currency":"PLN","event":"payment.received","invoice":"P4","paid":0.30000000000000004,"total":0.3}
+178d999da531010c75fffd4a9780b720a3d9f1d444a3cb550250c2b4eb90e1fe {"currency":"JPY","event":"invoice.created","invoice":"J1","paid":0.0,"total":1100.0}
+12187a93201d5d85dcb2846741739782e0e1e656b5d30ac5325f7d56b3d7477c {"currency":"JPY","event":"invoice.created","invoice":"J2","paid":0.0,"total":110.0}
+585728465476ed14c5936516076418d6b5259aa3d3a474fed181ab140ac8c3f1 {"currency":"KWD","event":"invoice.created","invoice":"K1","paid":0.0,"total":1.235}
+92ce70c2e9e57518a16b07f56a871f228d26e6a68ccf66b6d11d5873e7800735 {"amount":1.23,"currency":"KWD","event":"payment.received","invoice":"K1","paid":1.23,"total":1.235}
+1e4b4346f032aeca2d06e6e634ca439866edfd685359064d91561d0c74881395 {"currency":"KWD","event":"invoice.created","invoice":"K2","paid":0.0,"total":1.245}
+e8fb1a5ed6c59fb6c9c33fcb85b7fbfef4c11c35ec767b796132d00d4c92a07c {"currency":"KWD","event":"invoice.created","invoice":"K3","paid":0.0,"total":2.345}
+f600207b7598ba4257eb5cf0c4b7dd35ea3634ff316962a27597c3046ca8eed2 {"amount":2.339,"currency":"KWD","event":"payment.received","invoice":"K3","paid":2.339,"total":2.345}
+b364714925fcc74a8e166522555acf648c4d8b5425fadafd8b06eac6a54154be {"currency":"PLN","event":"invoice.created","invoice":"P5","paid":0.0,"total":169.0}
+e0d2596cb39f4d528368492e62889353c5118a601390158e3635ee79086546be {"currency":"PLN","event":"invoice.created","invoice":"P6","paid":0.0,"total":10.0}
+59d2d66b00be0d2542757d1272f1a44b1d2788020cb4f6213ef87e41560ec3e1 {"amount":10.05,"currency":"PLN","event":"payment.received","invoice":"P6","paid":10.05,"total":10.0}
+0a7a276b44786b44e46825943356be50127149e574f984a6b22a9629bce9e870 {"currency":"PLN","event":"invoice.created","invoice":"P7","paid":0.0,"total":500.01}
+7910725e53a04c575f782cef61a7da3efe38721a9e2ffe0c9776bca790edb1b3 {"currency":"PLN","event":"invoice.created","invoice":"P8","paid":0.0,"total":1300.0}
+1be92120e58cd31deacc701542ef147b17d48fcfe40a1862063b8e3d1f8365c3 {"amount":1234.5,"currency":"PLN","event":"payment.received","invoice":"P8","paid":1234.5,"total":1300.0}
+2446beb2efc898144f57b472d0115207059e3cf9294e893039bc488709b3cb74 {"amount":4.6,"currency":"PLN","event":"payment.received","invoice":"P1","paid":4.6,"total":24.6}
+--- events
+invoice_created {"invoice": "P1", "total": 24.6}
+invoice_created {"invoice": "P2", "total": 2.67}
+invoice_created {"invoice": "P3", "total": 46.12}
+invoice_created {"invoice": "P4", "total": 0.3}
+payment_received {"amount": 0.1, "invoice": "P4", "paid_on": "2026-01-05"}
+payment_received {"amount": 0.2, "invoice": "P4", "paid_on": "2026-01-05"}
+invoice_created {"invoice": "J1", "total": 1100.0}
+invoice_created {"invoice": "J2", "total": 110.0}
+invoice_created {"invoice": "K1", "total": 1.235}
+payment_received {"amount": 1.23, "invoice": "K1", "paid_on": "2026-01-05"}
+invoice_created {"invoice": "K2", "total": 1.245}
+invoice_created {"invoice": "K3", "total": 2.345}
+payment_received {"amount": 2.339, "invoice": "K3", "paid_on": "2026-01-05"}
+invoice_created {"invoice": "P5", "total": 169.0}
+invoice_created {"invoice": "P6", "total": 10.0}
+payment_received {"amount": 10.05, "invoice": "P6", "paid_on": "2026-01-05"}
+invoice_created {"invoice": "P7", "total": 500.01}
+invoice_created {"invoice": "P8", "total": 1300.0}
+payment_received {"amount": 1234.5, "invoice": "P8", "paid_on": "2026-01-05"}
+payment_received {"amount": 4.6, "invoice": "P1", "paid_on": "2026-01-05"}
+rebuild bez zmian w raporcie: True
+--- obliczenia niezależne od kodu ledger
+odsetki, pełne złote 167-10000: 9834 sald; inny wynik: half_up 2455, half_even 2364
+to_major != round: 0
+--- scripts/nightly_balance.py
+JPY;1210.00
+KWD;1.25
+PLN;803.30

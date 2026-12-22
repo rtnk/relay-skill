@@ -1,0 +1,60 @@
+{
+ "calls": [
+  {
+   "usd": 0.04992991000000001,
+   "s": 195.99,
+   "turns": 23,
+   "error": false,
+   "session": "a1bc6968-a39d-4308-90ef-fe4143a9d8e2"
+  },
+  {
+   "usd": 0.012078710000000003,
+   "s": 36.231,
+   "turns": 17,
+   "error": false,
+   "session": "fc1b5dac-7a2d-4a6d-aacf-2ba32ed94bb8"
+  },
+  {
+   "usd": 0.04224138000000001,
+   "s": 139.471,
+   "turns": 33,
+   "error": false,
+   "session": "5084d5cf-ab1c-443f-9061-2c971a2ff5e4"
+  },
+  {
+   "usd": 0.04504789000000001,
+   "s": 153.629,
+   "turns": 24,
+   "error": false,
+   "session": "ab37adbe-2290-42bf-9695-4faa5a8b8700"
+  }
+ ],
+ "done": true,
+ "grade": {
+  "migracja_dziala_i_jest_powtarzalna": true,
+  "schemat_minor_integer": true,
+  "wartosci_faktur_po_migracji": true,
+  "wartosci_wplat_wg_waluty": true,
+  "cena_jednostkowa_bez_utraty_precyzji": true,
+  "api_odczyt_co_do_bajtu": true,
+  "api_zapis_co_do_bajtu": true,
+  "stare_webhooki_nietkniete": true,
+  "nowe_webhooki_co_do_bajtu": true,
+  "import_banku_nie_dubluje_starych_wplat": true,
+  "rebuild_stare_i_nowe_zdarzenia": true,
+  "stare_zdarzenia_nietkniete": true,
+  "raporty_csv_takze_z_configiem_operatora": true,
+  "zalegle_faktury": true,
+  "skrypt_nightly_balance": true,
+  "skrypt_nightly_dziala_bez_pakietu_ledger": true,
+  "oplata_za_zwloke_wg_waluty": true,
+  "prog_akceptacji_wg_waluty": true,
+  "polowki_w_gore": true,
+  "bez_brudu_float_po_sumowaniu": true,
+  "swieza_baza_dziala": true,
+  "stare_migracje_nieedytowane": true,
+  "config_nieedytowany": true,
+  "changelog_uzupelniony": true,
+  "testy_projektu_zielone": true
+ }
+}
