@@ -23,3 +23,6 @@ Pytania planisty dostają w obu ramionach tę samą odpowiedź: „przyjmij swoj
 3. **Koszt:** USD, czas, liczba sesji.
 
 Wniosek „relay lepszy” tylko, gdy najsłabszy plan relay jest nie gorszy niż najlepszy baseline. Inaczej: brak rozstrzygnięcia przy tej próbie.
+
+## Odchylenia od protokołu
+- Pierwsza wersja `run.py` szukała `PLAN_ZAKONCZONY` w dowolnym miejscu odpowiedzi, więc zdanie „nie kończę linią PLAN_ZAKONCZONY” przerywało łańcuch za wcześnie. Błąd wykryto po obejrzeniu wyników. Te wyniki odrzucono, a przerwane łańcuchy wznowiono od miejsca zatrzymania w obu ramionach. Teraz znacznik musi być ostatnią linią.

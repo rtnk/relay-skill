@@ -35,12 +35,19 @@ EXEC = """W `docs/plans/` jest plan zmiany w tym repozytorium. Zrealizuj dokład
 Nie zaczynaj następnego. Na koniec oznacz krok w plikach planu jako wykonany i dopisz tam to, co powinna wiedzieć następna sesja.
 Użytkownik jest niedostępny: gdy plan każe o coś zapytać, przyjmij rekomendację z planu i zapisz to. Nie commituj. Skille nie są dostępne.
 Krok będący tylko review lub podsumowaniem pomiń. Gdy żaden krok do wykonania nie zostaje po twojej sesji (albo już nie było), zakończ odpowiedź linią `PLAN_ZAKONCZONY`."""
+def finished(text): return text.strip().splitlines()[-1].strip(" `*.") == "PLAN_ZAKONCZONY"
 def execute(arm, i, j):
-    d = R / f"{arm}{i}" / f"exec{j}"; shutil.copytree(d.parent / "plan", d, ignore=shutil.ignore_patterns(".claude", "__pycache__"))
-    git(d, "add", "-A"); git(d, "commit", "-qm", "plan"); calls = []; done = False
-    for n in range(12):
+    d = R / f"{arm}{i}" / f"exec{j}"; calls = []; done = False
+    if d.exists():  # wznowienie przerwanego łańcucha
+        rs = [json.loads(l) for l in (d.parent / f"exec{j}.jsonl").read_text().splitlines() if l.startswith('{"') and '"type":"result"' in l]
+        calls = [stat(r) for r in rs]; done = finished(rs[-1]["result"])
+    else:
+        shutil.copytree(d.parent / "plan", d, ignore=shutil.ignore_patterns(".claude", "__pycache__"))
+    git(d, "add", "-A"); git(d, "commit", "-qm", "plan")
+    for n in range(len(calls), 12):
+        if done: break
         r = claude(d, EXEC, EXECUTOR, d.parent / f"exec{j}.jsonl"); calls.append(stat(r)); git(d, "add", "-A"); git(d, "commit", "-qm", f"sesja {n+1}")
-        if "PLAN_ZAKONCZONY" in r["result"]: done = True; break
+        done = finished(r["result"])
     g = json.loads(subprocess.run([sys.executable, E / "grading/grade.py", d], capture_output=True, text=True).stdout)
     (d.parent / f"exec{j}.json").write_text(json.dumps({"calls": calls, "done": done, "grade": g}, ensure_ascii=False, indent=1))
 
