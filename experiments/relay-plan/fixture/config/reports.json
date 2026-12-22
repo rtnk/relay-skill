@@ -1,0 +1,1 @@
+{"monthly": ["number", "customer", "currency", "total", "paid", "balance"], "vat": ["number", "net", "vat", "total"]}
