@@ -24,12 +24,12 @@ awk '/^## /{p=($0 ~ /^## (Weryfikacja|Środowisko i pułapki)/)} p' <plan>
 
 ## Procedura
 
-1. **Załóż raport** `review/scenarios_r{K}.md` w formacie niżej i katalog `artifacts/scenarios_r{K}/` z plikiem `.gitignore` o treści `*`, `!.gitignore`, `!*.txt` (po jednym w linii) — zrzuty zostają lokalnie. Raport już jest → zostaw istniejące wiersze, wykonaj tylko zlecone scenariusze; wiersz scenariusza zleconego ponownie zastąp.
-2. **Uruchom aplikację** wg linii `Aplikacja:`. Zapisz PID albo nazwę tego, co uruchamiasz. Potwierdź gotowość.
+1. **Załóż raport** `review/scenarios_r{K}.md` w formacie niżej i katalog `artifacts/scenarios_r{K}/` z plikiem `.gitignore` o treści `*`, `!.gitignore`, `!*.txt` (po jednym w linii) — zrzuty zostają lokalnie. Raport już jest → dokończ go: najpierw posprzątaj to, co wymienia `Sprzątanie: w toku` (proces zatrzymaj, gdy PID to nadal ta sama komenda), zostaw istniejące wiersze i wykonaj tylko zlecone scenariusze; wiersz zleconego ponownie zastąp.
+2. **Uruchom aplikację** wg linii `Aplikacja:` i potwierdź gotowość. Wszystko, co po sobie zostawiasz na czas pracy, od razu wpisuj do raportu: `Sprzątanie: w toku — PID 123 (<komenda>), <katalog tymczasowy>, <worktree>`.
 3. **Przejdź scenariusze** po kolei: doprowadź do „Warunki”, wykonaj „Działania” dokładnie tak, jak opisano, porównaj z „Oczekiwane”. Używaj sposobu z planu; zawodzi → spróbuj innego (inne narzędzie, API, CLI, logi, baza, skrypt), o ile nadal sprawdza to samo zachowanie. Wynik inny niż oczekiwany → powtórz raz od czystego stanu, żeby wykluczyć własny błąd.
-4. **Po każdym scenariuszu od razu** zapisz dowód i dopisz wiersz do raportu — przerwana sesja ma nie tracić wyników.
+4. **Po każdym scenariuszu** zapisz dowód i dopisz jego wiersz do raportu. Następny zaczynasz dopiero, gdy ten wiersz jest w pliku — nie zbieraj ich na koniec, bo przerwana sesja traci wtedy wszystko.
 5. **Instrukcje dla użytkownika** — dla scenariuszy z `Użytkownika:` dopisz wiersze `oczekuje` i sekcję „Scenariusze użytkownika”: kroki z planu z podstawionymi adresami, kontami i komendami, których użytkownik potrzebuje. Powód i oczekiwany wynik bez zmian.
-6. **Posprzątaj:** zatrzymaj wszystko, co uruchomiłeś (procesy w tle same się nie skończą), usuń własne dane i pliki tymczasowe. `git status --short -uall` poza katalogiem planu ma wyglądać jak przed startem. Wpisz to w linii `Sprzątanie:`.
+6. **Posprzątaj:** zatrzymaj wszystko, co uruchomiłeś (procesy w tle same się nie skończą), usuń własne dane i pliki tymczasowe, także utworzone worktree. `git status --short -uall` poza katalogiem planu ma wyglądać jak przed startem. Wynik wpisz w linii `Sprzątanie:` w miejsce „w toku”.
 
 ## Wyniki
 
