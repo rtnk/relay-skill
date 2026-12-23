@@ -1,83 +1,78 @@
 ---
 name: relay-step
-description: Realizuje jeden krok sztafety relay (plik docs/plans/{slug}/{slug}.STEP{N}.md) w świeżej sesji - sprawdza świeżość handoffu, wykonuje i weryfikuje zakres kroku, na koniec aktualizuje plan nadrzędny i handoff kolejnego kroku albo oznacza plan jako gotowy do review. Frazy - "zrealizuj STEP3", "zrealizuj krok N planu X", "kontynuuj plan X", "następny krok planu X", "kolejny krok relay", "relay-step", albo ścieżka docs/plans/*/*.STEP*.md.
+description: Carries out one step of a relay plan (docs/plans/{slug}/{slug}.STEP{N}.md) in a fresh session - checks that the handoff is current, does and verifies the step, updates the plan and writes the next handoff. Triggers - "zrealizuj STEP3", "zrealizuj krok N planu X", "kontynuuj plan X", "następny krok planu X", "kolejny krok relay", "relay-step", or a path docs/plans/*/*.STEP*.md.
 ---
 
-# relay-step — realizacja jednego kroku
+# relay-step: carry out one step
 
-Najpierw załaduj skill `relay-contract` — statusy, „Kolejność prac”, „Stan repozytorium”, „Decyzje i pytania”, „Zamykanie kroku”, szablon handoffu.
+First load the skill `relay-contract`.
 
-Katalog planu to `docs/plans/<slug>/`; handoffy, `artifacts/…` i `review/…` są względem niego.
+## 1. Determine the step
 
-Działasz jako agent `relay-runner` („tryb subagenta”) → jego instrukcja ma pierwszeństwo przed każdym „zapytaj” i „zatrzymaj się” oraz przed punktem 7.
+Start with the plan header and „Kolejność prac”, also when you were given the path of a handoff.
 
-## 1. Ustal krok
+- `Status planu: szkic`: stop and point to `relay-plan`. `zakończony`: say so and finish.
+- **You were given the plan, its directory or „kontynuuj plan X”:** take the next entry (defined in the contract). If `artifacts/run.md` has `Stan przebiegu: trwa` or `przerwany`, first ask one question: resume `/relay-run`, or do only this entry.
+- **You were given a step** (a path `<slug>.STEP{N}.md` or a number): carry it out if it is the next entry. If it is closed, do not repeat it; say so and propose the next entry. If an open entry stands before it, stop and propose starting with that one.
+- The next entry is `P*` or `R`: hand over to the skill `relay-review`.
+- The user wants to skip the step: follow `references/skip-step.md` of the contract, then give the start command for the next entry (section 7).
+- Unclear: ask one question.
 
-Zacznij od nagłówka planu i „Kolejność prac”, także gdy podano ścieżkę handoffu.
+## 2. Read
 
-- `Status planu: szkic` → zatrzymaj się i odeślij do `relay-plan`. `zakończony` → powiedz to i zakończ.
-- **Podany plan, katalog planu albo „kontynuuj plan X”** → następny wpis wg kontraktu. Gdy `artifacts/run.md` ma `Stan przebiegu: trwa` albo `przerwany`, zadaj najpierw jedno pytanie: wznowić `/relay-run` czy zrobić tylko ten wpis.
-- **Podany krok** (ścieżka `<slug>.STEP{N}.md` albo numer) → ten krok, jeśli jest następnym wpisem. Jeśli nie jest:
-  - jest zamknięty → nie realizuj go drugi raz; powiedz to i zaproponuj następny wpis,
-  - przed nim jest otwarty wpis → zatrzymaj się i zaproponuj zacząć od tamtego.
-- Następny wpis to `P*` albo `R` → przekaż do skilla `relay-review`.
-- Użytkownik chce pominąć krok → „Pominięcie kroku” w kontrakcie, potem polecenie startu następnego wpisu (punkt 7).
-- Niejasne → jedno pytanie.
+Read the whole handoff and the whole plan, except „Jak to działa teraz”, „Problemy” and „Proponowane zmiany”, which you read only when the handoff names them. Read earlier handoffs only if needed. Load the skills named in the handoff.
 
-## 2. Przeczytaj
+## 3. Check that you can start
 
-Handoff w całości. Z planu (`<slug>.md`): Cele, Co musi zostać zachowane, Decyzje, Otwarte pytania, Weryfikacja, Środowisko i pułapki, Zmiany tymczasowe, Kolejność prac, Poza zakresem oraz sekcje wskazane w handoffie. Poprzednie handoffy tylko w razie potrzeby. Załaduj skille wskazane w handoffie.
+Do this in order, before you change anything in the code:
 
-## 3. Sprawdź gotowość i świeżość
+1. **Base SHA check** from the contract.
+2. **Handoff.** If STEP1 is missing or `szkic`, stop and point to `relay-plan`. Follow `references/refresh-handoff.md` (in this skill's directory) instead of point 3 when:
+   - the handoff of another step is missing or `szkic`, or
+   - it is `gotowy` but outdated: between step K from its heading „Stan po kroku K” and this step there is a closed step with a `gotowy` handoff (for example `3b` was done and `3c` skipped, but the heading says „Stan po kroku 3”).
+3. **Drift.** Compare „Stan repozytorium” in the handoff with the current state, and look up the anchors from „Pliki i symbole” in the code. On drift, ask, and record accepted differences in „Przebieg”.
+4. **Resuming**, when the step is `[~]` or „Przebieg” already describes work. Establish with `git status --short -uall` and `git diff <HEAD z handoffu>` what from „Przebieg” is really in the code, and continue from the first thing not done. If „Przebieg” already has `Pliki kroku:`, the step was being closed: do not carry it out again. Do only what later entries require (a mismatch found by a check, a decision), then go through sections 5 and 6 from the beginning, correcting existing records instead of duplicating them and adding the missing ones.
+5. **Open questions** of the plan that concern this step and have no `→ D…`: ask them in one set.
 
-W tej kolejności, zanim zmienisz cokolwiek w kodzie:
+## 4. Do only the scope of the step
 
-1. **Bazowy SHA** — procedura z „Stan repozytorium”; plan bez pola `docelowa` → pomiń.
-2. **Handoff.** STEP1 nie ma albo jest `szkic` → zatrzymaj się i odeślij do `relay-plan`. Zamiast punktu 3 wykonaj `references/refresh-handoff.md` (w katalogu tego skilla), gdy:
-   - handoffu innego kroku nie ma albo to `szkic`, albo
-   - jest `gotowy`, ale nieaktualny: między krokiem K z jego nagłówka „Stan po kroku K” a tym krokiem jest zamknięty krok z gotowym handoffem (np. `3b` wykonano, `3c` pominięto, a tu stoi „Stan po kroku 3”).
-3. **Rozjazd** — porównaj „Stan repozytorium” handoffu z bieżącym i odczytaj kotwice z „Pliki i symbole”. Rozjazd → opisz go i zapytaj; zaakceptowane różnice zapisz w „Przebieg”.
-4. **Wznowienie** — krok ma `[~]` albo opis prac w „Przebieg”: ustal z `git status --short -uall` i `git diff <HEAD z handoffu>`, co z „Przebiegu” faktycznie jest w kodzie, i kontynuuj od pierwszej niezrobionej rzeczy. „Przebieg” ma już `Pliki kroku:` → krok był zamykany: nie realizuj go od nowa. Zrób tylko to, czego żądają późniejsze wpisy (niezgodność z kontroli, decyzja), potem przejdź punkty 5–6 od początku: istniejące zapisy popraw zamiast dublować, brakujące dokończ.
-5. **Otwarte pytania** planu bez dopisku `→ D…`, które dotyczą kroku → „Decyzje i pytania”; zadaj je jednym zestawem.
+- Mark the step `[~]` in the plan and write `W toku <date +%F>.` after its title.
+- If the line `Stan wyjściowy:` in the plan says „nieustalony”, do "Running the tests" from the contract before the first code change, write `artifacts/baseline.md` and correct that line, with a link to the file.
+- Do not touch anything listed in „Poza zakresem” and do not refactor along the way.
+- After every significant change, add to „Przebieg” (above the footer, never below it): what, where (anchor), deviation from the plan, problem and workaround. This is the step's memory; it survives context compaction and an interrupted session.
+- **Gate.** Before you change behaviour, a public contract or existing tests, get the user's decision and record it in „Decyzje”.
+- **Plan correction.** If the goals, limits, an existing decision or the set, order or goals of later steps must change, ask before you close the step, with „korekta planu” as one of the options.
+- Record code added only for the time of the work (diagnostics, flags, stubs) in „Zmiany tymczasowe” of the plan.
+- If the step is too big for one session, if „Decyzje” says to split it, or if the user chose „korekta planu”, follow `references/split-or-correction.md` (in this skill's directory).
 
-## 4. Realizuj tylko zakres kroku
+## 5. Verify by running, not by declaring
 
-- Oznacz krok w planie `[~]`, a po jego tytule wpisz `W toku <date +%F>.`
-- Linia `Stan wyjściowy:` w planie mówi „nieustalony” → przed pierwszą zmianą w kodzie „Uruchomienie testów” z kontraktu, potem zapisz `artifacts/baseline.md` i popraw tę linię (z linkiem do pliku).
-- Rzeczy z „Poza zakresem” — nie ruszać. Refaktoryzacje „przy okazji” — nie.
-- Po każdej istotnej zmianie dopisz wpis do „Przebieg”: co, gdzie (kotwica), odchylenie od planu, problem i obejście. To pamięć kroku — przetrwa kompaktowanie kontekstu i przerwanie sesji.
-- **Bramka:** zmiana zachowania, kontraktu publicznego albo istniejących testów (modyfikacja lub usunięcie asercji czy przypadków) → najpierw decyzja użytkownika i wpis w „Decyzje”. Dodanie nowych testów nie wymaga zgody.
-- **Korekta planu:** trzeba zmienić Cele, granice, istniejącą decyzję albo dodać, usunąć, przestawić lub zmienić cel kolejnych kroków → zapytaj przed zamknięciem kroku, z opcją „korekta planu”. Wybrana → zapisz to w „Decyzje” z `korekta: trwa`, zamknij krok, jeśli jego zakres jest zrobiony (inaczej zostaw `[~]` ze stanem pracy w „Przebieg”), zaproponuj commit jak w punkcie 7 (krok został `[~]` → tylko katalog planu, bez wpisywania `Pliki kroku:`) i zakończ poleceniem `Nowa sesja: /relay-plan korekta docs/plans/<slug>/<slug>.md — <powód>`.
-- Kod dodany tylko na czas prac (diagnostyka, flagi, stuby) → wpis w „Zmiany tymczasowe” planu.
-- **Krok za duży na jedną sesję** albo do podziału wg „Decyzje”: zatrzymaj się w spójnym stanie (kryterium ukończenia spełnione), zawęź wpis kroku w planie do zrobionej części i napisz w „Przebieg”, co przechodzi dalej. Resztę wstaw bezpośrednio po nim jako krok z kolejną literą wg „Kolejność prac” i własnym handoffem (np. `<slug>.STEP3b.md`). Potem zamknij krok wg punktów 5–6 — następnym krokiem jest ten nowy. `Tryb: lekki` → zmień na `pełny`.
+While working, run only the tests affected by the change. At the end, after the last code change, do the full "Running the tests" from the contract (the check and the review use this result) and the checks from „Weryfikacja” of the handoff with the method from the plan. Compare the result with the baseline and the completion criterion in the contract. Save artifacts in `artifacts/` with the suffix `_step{N}`, and record the results, including failures, in „Przebieg”.
 
-## 5. Weryfikuj uruchomieniem, nie deklaracją
+- Run the application only as your own instance, on a free port with temporary data. Before you send anything to it, confirm that the process listening on the port is yours. Do not use or stop anyone else's.
+- If the criterion is not met, the step does not get `[x]`. If you cannot fix that within the step's scope, ask.
+- If a check needs a human, but a scenario with the performer `użytkownik` covers it and further work does not depend on the result, do not wait; write `do sprawdzenia w S<n>` in „Przebieg” and in the note.
+- For any other check that needs a human (a device, access, judgement), say what to do and what result to report, and wait.
+- If something cannot be verified, say so and why.
 
-W trakcie pracy uruchamiaj tylko testy, których dotyczy zmiana. Na koniec, po ostatniej zmianie w kodzie, pełny build, testy i linter przez „Uruchomienie testów” z kontraktu — z tego zapisu skorzystają kontrola i review — oraz sprawdzenia z „Weryfikacja” handoffu metodą z planu. Wynik porównaj ze stanem wyjściowym (`artifacts/baseline.md`) wg „Stan wyjściowy i kryterium ukończenia”. Artefakty zapisuj w `artifacts/` z sufiksem `_step{N}`. Wyniki, także porażki, zapisz w „Przebieg”.
+## 6. Close the step
 
-- Uruchamiasz aplikację → własna instancja na wolnym porcie i tymczasowych danych. Zanim coś do niej wyślesz, potwierdź, że na porcie nasłuchuje twój proces; cudzego nie używaj i nie zatrzymuj.
-- Kryterium niespełnione → krok nie dostaje `[x]`. Nie da się tego naprawić w zakresie kroku → zapytaj.
-- Sprawdzenie wymaga człowieka, ale obejmuje je scenariusz użytkownika, a dalsza praca nie zależy od wyniku → nie czekaj; w „Przebieg” i nocie wpisz `do sprawdzenia w S<n>`.
-- Inne sprawdzenie wymaga człowieka (urządzenie, dostęp, ocena) → napisz, co zrobić i jaki wynik podać, i poczekaj na wynik.
-- Czego nie da się zweryfikować — napisz wprost dlaczego.
+`[x]` is the last write of the step. Keep this order:
 
-## 6. Zamknij krok
+1. **This handoff.** Tick the completed items in „Weryfikacja”. In „Przebieg”, record the results and, in one line, `Pliki kroku:`. This is the file set since the HEAD from this handoff, without files that were changed earlier and that the step did not touch, plus files the step restored to their state at that HEAD (such as temporary code removed after the previous step was committed; only `git status --short -uall` shows them). List files that appeared without the step (build output, the user's changes) as `Pliki spoza kroku:`.
+2. **Plan.** Update „Decyzje”, „Środowisko i pułapki”, „Zmiany tymczasowe”, „Otwarte pytania” (new ones too) and, after a deviation, „Proponowane zmiany”. In the entries and `Notatki:` of later steps, within their goals, correct the anchors, values and details this step changed and add findings they will need.
+3. **Handoff of the next open implementation step**, also when a `P*` stands before it, with every section and `Handoff: gotowy`. Do not write handoffs for later steps.
+   - No file: write it from `references/handoff-template.md` of the contract. Take „Stan po kroku N” from „Przebieg”, „Warunki konieczne” and the verification from the plan, files and values from `Notatki:`, checked in the code. In the plan, replace `Notatki:` with the handoff link.
+   - `szkic`: fill in all sections the same way.
+   - `gotowy`: replace „Stan repozytorium” and „Stan po kroku N” (with this step's number), and correct the anchors, values, conditions and steps affected by the changes.
+4. **"Consistency check"** from the contract.
+5. **In one write:** `[x]` with the note `Wykonany <date +%F>`, the handoff link, changes, deviations, corrected values, decisions and artifacts (`artifacts/*_step{N}.*`); if no implementation steps remain, also `Status planu: gotowy do review`. Then run the consistency check again: only now can it detect a missing `gotowy` handoff of the next step.
 
-Wykonaj „Zamykanie kroku” z kontraktu punkt po punkcie. Przy tym:
+## 7. Finish
 
-- **`Pliki kroku:`** — dolicz pliki z `git status --short -uall`, które krok przywrócił do stanu z HEAD handoffu (np. usunięty kod tymczasowy po commicie poprzedniego kroku); nie ma ich w zestawie plików.
-- **Kolejne kroki:** we wpisach i `Notatki:` popraw kotwice, wartości i szczegóły, które krok zmienił, i dopisz ustalenia, które im się przydadzą; w ramach ich celu.
-- **Handoff następnego otwartego kroku realizacyjnego:**
-  - nie ma pliku → napisz go z szablonu: „Stan po kroku N” z „Przebiegu”, „Warunki konieczne” i weryfikacja z planu, pliki i wartości z `Notatki:`, sprawdzone w kodzie. W planie zamień `Notatki:` na link do handoffu,
-  - `szkic` → wypełnij wszystkie sekcje tak samo; ustaw `gotowy`,
-  - `gotowy` → podmień „Stan repozytorium” i „Stan po kroku N” (z numerem tego kroku), popraw kotwice, wartości, warunki i kroki, których dotknęły zmiany.
-- **Nota przy `[x]`:** `Wykonany <date +%F>`, link do handoffu, zmiany, odchylenia, skorygowane wartości, decyzje, artefakty (`artifacts/*_step{N}.*`).
+In `Tryb: lekki`, do not ask about a commit or give a start command: state the result in one sentence and go on in this session to the next entry, a fix step or the review (skill `relay-review`).
 
-## 7. Zakończ
+Otherwise tell the user briefly what was done, the verification results, deviations, `Pliki spoza kroku:`, matters to decide, and:
 
-`Tryb: lekki` → bez pytania o commit i bez polecenia startu: jednym zdaniem podaj wynik i przejdź w tej sesji do następnego wpisu — kroku poprawek albo review (skill `relay-review`).
-
-Krótko dla użytkownika: co zrobiono, wyniki weryfikacji, odchylenia, `Pliki spoza kroku:`, sprawy do decyzji oraz:
-
-- **Commit** wg „Gałąź i commit”: propozycja komunikatu (format repozytorium) z pytaniem, czy commitować. Bieżąca gałąź jest docelowa → w tym samym pytaniu zaproponuj nową gałąź; po zgodzie utwórz ją i przed commitem zaktualizuj `Gałąź robocza` w planie i `Gałąź:` w następnym handoffie.
-- **Polecenie startu** dla następnego wpisu z „Kolejność prac”: krok M (np. `4` albo `3b`) → `Nowa sesja: /relay-step docs/plans/<slug>/<slug>.STEP{M}.md`; `P*` albo `R` → `Nowa sesja: /relay-review docs/plans/<slug>/<slug>.md`.
+- **Commit**, following `references/commit.md` of the contract: propose a message and ask whether to commit. If the current branch is the target, propose a new branch in the same question; after consent, create it and, before the commit, update `Gałąź robocza` in the plan and `Gałąź:` in the next handoff.
+- **Start command** for the next entry. Step M (such as `4` or `3b`): `Nowa sesja: /relay-step docs/plans/<slug>/<slug>.STEP{M}.md`. `P*` or `R`: `Nowa sesja: /relay-review docs/plans/<slug>/<slug>.md`.
