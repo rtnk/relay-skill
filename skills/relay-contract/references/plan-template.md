@@ -70,7 +70,7 @@ Scenariusz użytkownika ma nagłówek: **S{n} · użytkownik (powód: {czego age
 ## Środowisko i pułapki
 
 - Build: `<komenda>` · testy: `<komenda>` · linter: `<komenda | brak>`
-- Aplikacja: <start: komenda · gotowa, gdy … · sterowanie: przeglądarka, API, CLI… · dane i konta: … · sprzątanie: … · sprawdzone: data | brak — powód | ustala krok N>
+- Aplikacja: <start: komenda z wolnym portem i tymczasowymi danymi · gotowa, gdy … · sterowanie: przeglądarka, API, CLI… · dane i konta: … · sprzątanie: … · sprawdzone: data | brak — powód | ustala krok N>
 - Stan wyjściowy: <podsumowanie buildu i testów na bazowym SHA, szczegóły: [`artifacts/baseline.md`](artifacts/baseline.md) | nieustalony — powód, ustala krok 1>
 - <Pułapka> — <obejście z gotową komendą>.
 

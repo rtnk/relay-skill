@@ -242,7 +242,7 @@ fi
 for f in "$dir"/review/scenarios_r*.md; do
   [ -f "$f" ] || continue
   name=$(basename "$f")
-  grep '^Sprzątanie: w toku' "$f" > /dev/null && warn "$name: sprzątanie niedokończone — agent relay-verifier został przerwany"
+  grep '^Sprzątanie: w toku' "$f" > /dev/null && warn "$name: sprzątanie niedokończone — agent relay-verifier jeszcze pracuje albo został przerwany"
   while IFS='|' read -r _ id result _ proof _; do
     id=$(trim "$id"); result=$(trim "$result"); proof=$(trim "$proof")
     case $result in

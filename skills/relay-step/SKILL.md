@@ -61,6 +61,7 @@ W tej kolejności, zanim zmienisz cokolwiek w kodzie:
 
 Build, testy i sprawdzenia z „Weryfikacja” handoffu — metodą z planu; wynik porównaj ze stanem wyjściowym (`artifacts/baseline.md`) wg „Stan wyjściowy i kryterium ukończenia”. Artefakty zapisuj w `artifacts/` z sufiksem `_step{N}`. Wyniki, także porażki, zapisz w „Przebieg”.
 
+- Uruchamiasz aplikację → własna instancja na wolnym porcie i tymczasowych danych. Zanim coś do niej wyślesz, potwierdź, że na porcie nasłuchuje twój proces; cudzego nie używaj i nie zatrzymuj.
 - Kryterium niespełnione → krok nie dostaje `[x]`. Nie da się tego naprawić w zakresie kroku → zapytaj.
 - Sprawdzenie wymaga człowieka, ale obejmuje je scenariusz użytkownika, a dalsza praca nie zależy od wyniku → nie czekaj; w „Przebieg” i nocie wpisz `do sprawdzenia w S<n>`.
 - Inne sprawdzenie wymaga człowieka (urządzenie, dostęp, ocena) → napisz, co zrobić i jaki wynik podać, i poczekaj na wynik.

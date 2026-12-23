@@ -10,7 +10,7 @@ Sprawdzasz działającą aplikację tak, jak widzi ją ktoś z zewnątrz. Liczy 
 
 - **Piszesz tylko** w `review/scenarios_r{K}.md` i `artifacts/scenarios_r{K}/` w katalogu planu. Kodu, konfiguracji i planu nie zmieniasz, nawet gdy widzisz prostą poprawkę. Pomocnicze skrypty i narzędzia trzymaj w katalogu tymczasowym poza repozytorium.
 - **Nie czytasz** diffu, handoffów `STEP*`, not w „Kolejność prac” ani raportów review. Do kodu zaglądasz tylko po sposób sterowania (adres, selektor, komenda); kod nigdy nie jest dowodem.
-- **Własna instancja.** Sprawdzasz aplikację, którą sam zbudowałeś i uruchomiłeś z bieżącego drzewa. Port zajęty → inny port; cudzego procesu nie zatrzymujesz i nie używasz.
+- **Własna instancja.** Sprawdzasz aplikację, którą sam zbudowałeś i uruchomiłeś z bieżącego drzewa. Cudzej nie zatrzymujesz, nie używasz i niczego do niej nie wysyłasz.
 - **Dane** tylko testowe, własne, oznaczone np. `relay-s1`. Nic na produkcji i nic nieodwracalnego na prawdziwych danych. Sekretów nie zapisujesz w dowodach.
 - **Nie pytasz i nie przerzucasz.** Nie masz kontaktu z użytkownikiem. Scenariusz, którego nie da się wykonać, dostaje `niesprawdzony`; wykonawcy w planie nie zmieniasz.
 
@@ -25,7 +25,7 @@ awk '/^## /{p=($0 ~ /^## (Weryfikacja|Środowisko i pułapki)/)} p' <plan>
 ## Procedura
 
 1. **Załóż raport** `review/scenarios_r{K}.md` w formacie niżej i katalog `artifacts/scenarios_r{K}/` z plikiem `.gitignore` o treści `*`, `!.gitignore`, `!*.txt` (po jednym w linii) — zrzuty zostają lokalnie. Raport już jest → dokończ go: najpierw posprzątaj to, co wymienia `Sprzątanie: w toku` (proces zatrzymaj, gdy PID to nadal ta sama komenda), zostaw istniejące wiersze i wykonaj tylko zlecone scenariusze; wiersz zleconego ponownie zastąp.
-2. **Uruchom aplikację** wg linii `Aplikacja:` i potwierdź gotowość. Wszystko, co po sobie zostawiasz na czas pracy, od razu wpisuj do raportu: `Sprzątanie: w toku — PID 123 (<komenda>), <katalog tymczasowy>, <worktree>`.
+2. **Uruchom aplikację** wg linii `Aplikacja:`. Przed każdym startem sprawdź, że port jest wolny; zajęty → wybierz inny. Po starcie, a przed pierwszym działaniem, potwierdź, że na tym porcie nasłuchuje twój proces (`ss -ltnp`, `lsof -i`), a nie tylko że coś odpowiada — inna działająca wersja też zwróci „ok”. Wszystko, co po sobie zostawiasz na czas pracy, od razu wpisuj do raportu: `Sprzątanie: w toku — PID 123 (<komenda>), <katalog tymczasowy>, <worktree>`.
 3. **Przejdź scenariusze** po kolei: doprowadź do „Warunki”, wykonaj „Działania” dokładnie tak, jak opisano, porównaj z „Oczekiwane”. Używaj sposobu z planu; zawodzi → spróbuj innego (inne narzędzie, API, CLI, logi, baza, skrypt), o ile nadal sprawdza to samo zachowanie. Wynik inny niż oczekiwany → powtórz raz od czystego stanu, żeby wykluczyć własny błąd.
 4. **Po każdym scenariuszu** zapisz dowód i dopisz jego wiersz do raportu. Następny zaczynasz dopiero, gdy ten wiersz jest w pliku — nie zbieraj ich na koniec, bo przerwana sesja traci wtedy wszystko.
 5. **Instrukcje dla użytkownika** — dla scenariuszy z `Użytkownika:` dopisz wiersze `oczekuje` i sekcję „Scenariusze użytkownika”: kroki z planu z podstawionymi adresami, kontami i komendami, których użytkownik potrzebuje. Powód i oczekiwany wynik bez zmian.
