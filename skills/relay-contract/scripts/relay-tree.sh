@@ -3,7 +3,8 @@
 # niezacommitowanych i nieśledzonych (bez ignorowanych). Commit tych samych treści go nie zmienia,
 # a indeks użytkownika zostaje nietknięty. Działa z każdego katalogu.
 # Użycie: bash relay-tree.sh docs/plans/<slug>
-# Wynik: jedna linia z odciskiem; kod 2, gdy nie da się go policzyć.
+# Wynik: jedna linia z odciskiem. Kod 2 — nie da się go policzyć; 3 — odcisk jest niepełny, bo git
+# z podmodułu zapisuje tylko commit, a w nim są niezacommitowane zmiany.
 # Zgodność: bash 3.2, narzędzia BSD i GNU.
 
 fail() { printf 'BŁĄD: %s\n' "$*" >&2; exit 2; }
@@ -30,3 +31,11 @@ export GIT_INDEX_FILE=$tmp/index
   fail "git nie policzył odcisku"
 }
 git write-tree || fail "git nie zapisał drzewa"
+
+# Porcelain v2, podmoduł: S<nowy commit><zmienione pliki><nieśledzone pliki>.
+dirty=$(git -c core.quotePath=false status --porcelain=v2 --ignore-submodules=none -- . ":(exclude,literal)$plans" |
+  sed -nE 's/^1 .. S.(M.|.U) ([^ ]+ ){5}//p; s/^2 .. S.(M.|.U) ([^ ]+ ){6}//p')
+[ -z "$dirty" ] || {
+  printf 'UWAGA: odcisk nie obejmuje niezacommitowanych zmian w podmodułach: %s\n' "$(printf '%s' "$dirty" | tr '\n' ' ')" >&2
+  exit 3
+}

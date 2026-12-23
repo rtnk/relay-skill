@@ -51,7 +51,7 @@ Skrót treści wszystkich plików poza katalogiem planów, także niezacommitowa
 bash "${CLAUDE_SKILL_DIR}/../relay-contract/scripts/relay-tree.sh" docs/plans/<slug>
 ```
 
-**Kod się zmienił**, gdy odcisk różni się od zapisanego w nocie rundy, a `git diff --name-only <z noty> <bieżący>` pokazuje coś poza plikami użytkownika (tylko w `Pliki spoza kroku:` albo zaakceptowane). Diff zwraca błąd (inny klon) → licz to jako zmianę. Nota bez `drzewo:` → zapytaj, czy od review coś zmieniano.
+**Kod się zmienił**, gdy odcisk różni się od zapisanego w nocie rundy, a `git diff --name-only <z noty> <bieżący>` pokazuje coś poza plikami użytkownika (tylko w `Pliki spoza kroku:` albo zaakceptowane). Diff zwraca błąd (inny klon) → licz to jako zmianę. Nota bez `drzewo:` → zapytaj, czy od review coś zmieniano. Skrypt ostrzega o podmodule (kod 3) → odcisk nie obejmuje zmian w jego środku: nie uznawaj kodu za niezmieniony, tylko pokaż podmoduł i zapytaj.
 
 ## 3. Zleć scenariusze i review
 

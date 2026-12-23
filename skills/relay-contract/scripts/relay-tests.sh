@@ -32,7 +32,7 @@ show_tail() {
 }
 
 tree=$(fingerprint) || tree=''
-[ -n "$tree" ] || printf 'UWAGA: brak odcisku drzewa — wyniki nie będą użyte ponownie\n'
+[ -n "$tree" ] || printf 'UWAGA: brak pełnego odcisku drzewa — wyniki nie będą użyte ponownie\n'
 failed=0
 total=0
 for cmd in "$@"; do
