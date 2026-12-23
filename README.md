@@ -101,3 +101,5 @@ Pełne testy uruchamia `relay-tests.sh`: zapisuje wynik razem z odciskiem drzewa
 ## Zmiany w zestawie
 
 Nazwy sekcji, statusy, ścieżki i stopka są wspólne. Zmieniasz je w `relay-contract` → przejrzyj też szablony i pozostałe pliki w jego `references/`, skrypt `relay-check.sh`, pozostałe skille z ich `references/` i wszystkich agentów.
+
+Instrukcje (`SKILL.md`, `references/`, `agents/`) są po angielsku, a format plików planu jest po polsku.
