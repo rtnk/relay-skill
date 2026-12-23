@@ -33,8 +33,20 @@ Przeczytaj nagłówek planu i „Kolejność prac”. Pierwszy pasujący przypad
 1. Bieżąca gałąź inna niż `Gałąź robocza` → zapytaj. Sprawdź Bazowy SHA (kontrakt: „Stan repozytorium”), zanim policzysz diff. Baza się przesunęła → uzupełnij `artifacts/baseline.md` wg kontraktu, a porażki, których nie da się ustalić, zapisz tam jako nieustalone; recenzent nie policzy ich wtedy jako nowych.
 2. Ustal `SHA od` — początek diffu do czytania. To `HEAD po review` z ostatniego wpisu `P*` `[x]`, jeśli jest w nim SHA i `git merge-base --is-ancestor <Bazowy SHA> <HEAD po review>` kończy się kodem 0; w każdym innym przypadku `Bazowy SHA`.
 3. Zmierz diff: `git diff --shortstat <SHA od> -- . ':!docs/plans'` oraz pliki nieśledzone: `git ls-files --others --exclude-standard -- . ':!docs/plans'`. Orientacyjnie powyżej 1500 zmienionych linii albo 40 plików → „Podział dużego diffu”.
-4. W jednym zapisie planu: wpis `[~]`, `Status planu: w review`, nota `Runda K: trwa` — przy podziale z listą części, np. `Runda K: trwa; części: A, B: src/api, C: src/ui`.
+4. Policz „Odcisk drzewa”. Potem w jednym zapisie planu: wpis `[~]`, `Status planu: w review`, nota `Runda K: trwa; drzewo: <odcisk>` — przy podziale z listą części, np. `Runda K: trwa; drzewo: 3f2a9c1…; części: A, B: src/api, C: src/ui`.
 5. Zachowaj wynik `git status --short -uall` do porównania po review.
+
+### Odcisk drzewa
+
+Skrót treści wszystkich plików poza katalogiem planów, także niezacommitowanych i nieśledzonych. Commit tych samych treści go nie zmienia, a indeks użytkownika zostaje nietknięty:
+
+```bash
+( idx=$(git rev-parse --git-path index); export GIT_INDEX_FILE=$(mktemp); cp -p "$idx" "$GIT_INDEX_FILE"
+  git rm -rfq --cached --ignore-unmatch -- docs/plans && git add -A -- . ':!docs/plans' && git write-tree
+  rm -f "$GIT_INDEX_FILE" )
+```
+
+**Kod się zmienił**, gdy odcisk różni się od zapisanego w nocie rundy, a `git diff --name-only <z noty> <bieżący>` pokazuje coś poza plikami użytkownika (tylko w `Pliki spoza kroku:` albo zaakceptowane). Diff zwraca błąd (inny klon) → licz to jako zmianę. Nota bez `drzewo:` → zapytaj, czy od review coś zmieniano.
 
 ## 3. Zleć review
 
@@ -65,7 +77,7 @@ Agent nie zwrócił raportu w swoim formacie (awaria, limit) → uruchom go raz 
 
 ## 4. Zapisz raport
 
-1. Porównaj `git status --short -uall` z wynikiem sprzed review, pomijając `review/`. Różnica → od razu pokaż ją użytkownikowi; sam niczego nie cofaj.
+1. Porównaj `git status --short -uall` z wynikiem sprzed review, pomijając `review/`, a odcisk drzewa z notą. Różnica → od razu pokaż ją użytkownikowi; sam niczego nie cofaj.
 2. Zapisz raport bez zmian do `review/review_r{K}.md` (utwórz `review/`, jeśli go nie ma). Przy podziale każdą część zapisz bez zmian zaraz po jej powrocie do `review/review_r{K}_A.md`, `_B.md`…, a w `review/review_r{K}.md` zestawienie:
 
    ```markdown
@@ -117,12 +129,14 @@ Odpowiedzi zapisz w jednym zapisie planu: wpisy w „Decyzje” (ID, jednozdanio
    3b. [ ] **Poprawki po review pośrednim.** Zakres: R1-1, R1-2. Handoff: [`STEP3b`](<slug>.STEP3b.md)
 
    P1. [ ] **Review pośredni po kroku 3.** Zakres: kroki 1–3; cele: 1, 2.
-      Runda 1: [raport](review/review_r1.md), werdykt: WYMAGA POPRAWEK, decyzje: D4–D5
+      Runda 1: [raport](review/review_r1.md), drzewo: 3f2a9c1…, werdykt: WYMAGA POPRAWEK, decyzje: D4–D5
    ```
 
 Handoffu następnego kroku realizacyjnego za `P*` nie zmieniaj, poza dopisaniem znalezisk odłożonych do niego — zaktualizuje go ostatni krok poprawek przy zamykaniu.
 
 ## 7. Bez poprawek — zamknij wpis
+
+Najpierw sprawdź odcisk drzewa: kod się zmienił od review → powiedz, w których plikach, i zamiast zamknięcia zaproponuj kolejną rundę (wpis `[ ]`, punkt 2). Użytkownik jej nie chce → pliki i zgodę zapisz w „Decyzje”, potem zamknij wpis.
 
 **`P*`** — w jednym zapisie: `[x]`, `HEAD po review:` wg kontraktu i `Status planu: w toku`, a gdy wszystkie kroki realizacyjne są zamknięte — `gotowy do review`. SHA bierz z pola „Zakres” raportu, bo commity, które doszły po review, mają trafić do diffu następnej rundy. Obszar bez review (część nie wróciła) → `HEAD po review: brak — obszar bez review`.
 
@@ -145,11 +159,9 @@ Uruchom „Kontrolę spójności”. Podaj werdykt, link do raportu (i podsumowa
 
 Wpis review ma `[~]`; `K` bierz z jego ostatniej noty. Bieżąca gałąź inna niż `Gałąź robocza` → zapytaj. Potem:
 
-- **Nie ma `review/review_r{K}.md`** → powtórz rundę z tym samym `K` od punktu 2. Przy podziale zleć tylko części z noty bez pliku `review_r{K}_*.md`; wszystkie są → samo zestawienie. Od zapisania części zmienił się kod (niżej) albo baza → cała runda od nowa.
-- **Raport jest, a nota ma `trwa` albo `decyzje: oczekują`** → uzupełnij notę i przejdź od razu do bramki (punkt 5). Kod zmienił się od raportu (niżej) → powiedz o tym w bramce i zamiast zamknięcia wpisu zaproponuj kolejną rundę (wpis `[ ]`, punkt 2).
+- **Nie ma `review/review_r{K}.md`** → powtórz rundę z tym samym `K` od punktu 2. Przy podziale najpierw porównaj odcisk drzewa z notą, zanim ją nadpiszesz: kod albo baza się zmieniły → cała runda od nowa; bez zmian → zleć tylko części z noty bez pliku `review_r{K}_*.md`, a gdy wszystkie są — zrób samo zestawienie.
+- **Raport jest, a nota ma `trwa` albo `decyzje: oczekują`** → uzupełnij notę i przejdź od razu do bramki (punkt 5). Kod się zmienił → powiedz o tym już w bramce i zaproponuj kolejną rundę.
 - **Decyzje są zapisane** → dokończ punkt 6 (brakujące handoffy i wpisy) albo 7.
-
-Kod się zmienił, gdy `git diff --name-only <HEAD z pola „Zakres”> HEAD -- . ':!docs/plans'` coś zwraca albo są niezacommitowane pliki, których nie ma w `Pliki kroku:` ani `Pliki spoza kroku:` zamkniętych kroków, ani wśród zaakceptowanych. Commit samego katalogu planu niczego nie zmienia. Diff zwraca tylko pliki z `Pliki kroku:` → sprawdź w `artifacts/run.md` albo zapytaj, czy to commit zmian, które istniały już w chwili review; tak → kod się nie zmienił.
 
 ## Review planu przed startem
 
