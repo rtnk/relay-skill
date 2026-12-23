@@ -1,17 +1,17 @@
-# Pliki
+# Files
 
-| Ścieżka w `docs/plans/<slug>/` | Rola | Kto pisze |
+| Path in `docs/plans/<slug>/` | Role | Written by |
 |---|---|---|
-| `<slug>.md` | plan; na końcu podsumowanie | `relay-plan`, potem każdy krok i review |
-| `<slug>.STEP{N}.md` | handoff kroku N i jego „Przebieg” | STEP1: `relay-plan`; następne: poprzedni krok; „Przebieg”: krok N |
-| `artifacts/` | logi, pomiary, zrzuty: wyjściowe bez sufiksu, po kroku N z `_step{N}` | każdy krok |
-| `artifacts/baseline.md` | stan wyjściowy buildu i testów | `relay-plan`, krok 1 (gdy nieustalony); po przesunięciu bazy krok, review albo `relay-run` |
-| `artifacts/tests/` | logi i wyniki z `relay-tests.sh`; tylko lokalnie (`.gitignore` w katalogu) | skrypt |
-| `artifacts/run.md` | dziennik orkiestratora, `Stan przebiegu:` | `relay-run` |
-| `artifacts/scenarios_r{K}/` | dowody scenariuszy z rundy K: tekst idzie do commita, zrzuty zostają lokalnie (`.gitignore` w katalogu) | `relay-verifier` |
-| `review/plan_check.md` | kontrola planu przed startem | `relay-plan`, `relay-review` |
-| `review/review_r{K}.md` | raport rundy K; przy podziale zestawienie części `review_r{K}_A.md`, `_B.md`… | `relay-review` |
-| `review/scenarios_r{K}.md` | wyniki scenariuszy z rundy K i instrukcje dla użytkownika | `relay-verifier`; wyniki użytkownika, przepisane z rundy J i `→ D<n>`: `relay-review` |
+| `<slug>.md` | plan; the summary is at the end | `relay-plan`, then every step and review |
+| `<slug>.STEP{N}.md` | handoff of step N and its „Przebieg” | STEP1: `relay-plan`; later ones: the previous step; „Przebieg”: step N |
+| `artifacts/` | logs, measurements, screenshots: baseline ones without a suffix, those from step N with `_step{N}` | every step |
+| `artifacts/baseline.md` | baseline of the build and tests | `relay-plan`, or step 1 when not established; after the base moves: a step, a review or `relay-run` |
+| `artifacts/tests/` | logs and results from `relay-tests.sh`; local only (`.gitignore` in the directory) | the script |
+| `artifacts/run.md` | the orchestrator's log, `Stan przebiegu:` | `relay-run` |
+| `artifacts/scenarios_r{K}/` | scenario evidence from round K: text is committed, screenshots stay local (`.gitignore` in the directory) | `relay-verifier` |
+| `review/plan_check.md` | check of the plan before the start | `relay-plan`, `relay-review` |
+| `review/review_r{K}.md` | report of round K; for a split review, a summary of the parts `review_r{K}_A.md`, `_B.md`… | `relay-review` |
+| `review/scenarios_r{K}.md` | scenario results from round K and instructions for the user | `relay-verifier`; results from the user, results copied from round J and `→ D<n>`: `relay-review` |
 
-- `docs/plans/` jest domyślny; konwencje repozytorium mogą wskazać inny katalog. `<slug>`: kebab-case, obszar + cel, np. `orders-sync-retry`.
-- Linki między plikami planu są względne; do innego planu: `../<inny-slug>/<inny-slug>.md`.
+- `docs/plans/` is the default; repository conventions may name another directory. `<slug>` is kebab-case, area and goal, for example `orders-sync-retry`.
+- Links between plan files are relative; to another plan: `../<inny-slug>/<inny-slug>.md`.

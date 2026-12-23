@@ -1,8 +1,10 @@
-# Szablon handoffu `docs/plans/<slug>/<slug>.STEP{N}.md`
+# Template of the handoff `docs/plans/<slug>/<slug>.STEP{N}.md`
 
-Handoff powstaje dla najbliższego kroku, od razu jako `gotowy`, z wszystkimi sekcjami: „Warunki konieczne” z „Co musi zostać zachowane” planu, pliki, wartości i ustalenia z `Notatki:` wpisu kroku, potwierdzone w kodzie. Pisz tylko to, czego nie ma w planie: sesja kroku przeczyta oba pliki.
+A handoff is written for the nearest step, as `gotowy` from the start and with every section. „Warunki konieczne” comes from „Co musi zostać zachowane” in the plan; files, values and findings come from `Notatki:` of the step's entry, confirmed in the code. Write only what the plan does not have: the session of the step reads both files.
 
-Zastąp każde `<…>` treścią — pole zostawione dosłownie w handoffie `gotowy` to błąd w „Kontroli spójności”. Sekcji nie usuwaj — pustą oznacz „(brak)”; brakująca albo pusta (poza „Przebieg”) to też błąd. Komentarze `<!-- -->` zostają (to instrukcje dla sesji kroku). Stopkę kopiuj 1:1; pod nią nic nie dopisuj. Linki są względne — handoff leży w katalogu planu.
+Replace every `<…>` with content; a field left as it is in a `gotowy` handoff fails the consistency check. So does a missing or empty section, except „Przebieg”; mark an empty one „(brak)”. The comments `<!-- -->` stay, because they are instructions for the session of the step. Links are relative to the plan directory, where the handoff is.
+
+**Footer:** copy the block from `---` and `relay-footer v2` to the end 1:1, with nothing below it. A plan whose handoffs have the v1 footer stays with v1: take the footer from a neighbouring handoff. Changing the text of the footer requires a new version number, also in `scripts/relay-check.sh`.
 
 ```markdown
 # Handoff: krok <nr> — <tytuł kroku>
