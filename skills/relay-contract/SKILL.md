@@ -31,7 +31,7 @@ Read a file from `references/` only when you need it:
 
 ## Order of work
 
-- Implementation steps are numbered `N.`; an inserted step, or the rest of a split step, takes the same number and the first free letter (`3b` after `3`, `3c` after `3b`). Never renumber. Intermediate reviews are `P1.`, `P2.`…, the final one is `R.`; they have no handoffs, and `relay-review` maintains their entries and notes.
+- Implementation steps are numbered `N.`; a step inserted between existing implementation steps, or the rest of a split step, takes the same number and the first free letter (`3b` after `3`, `3c` after `3b`). Never renumber. Intermediate reviews are `P1.`, `P2.`…, the final one is `R.`; they have no handoffs, and `relay-review` maintains their entries and notes.
 - `Notatki:` in the entry of a step without a handoff holds the anchors, values and findings it needs that are in no other plan section. Whoever writes the handoff moves them there and puts the `Handoff:` link in their place.
 - **Next entry:** the first `[~]`, or the first `[ ]` when there is none. `relay-review` carries out `P*` and `R`. If „Decyzje” has an entry with `korekta: trwa`, do not implement or review anything; give the user `/relay-plan korekta docs/plans/<slug>/<slug>.md`.
 
