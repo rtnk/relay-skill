@@ -55,14 +55,16 @@ W tej kolejności, zanim zmienisz cokolwiek w kodzie:
 - **Bramka:** zmiana zachowania, kontraktu publicznego albo istniejących testów (modyfikacja lub usunięcie asercji czy przypadków) → najpierw decyzja użytkownika i wpis w „Decyzje”. Dodanie nowych testów nie wymaga zgody.
 - **Korekta planu:** trzeba zmienić Cele, granice, istniejącą decyzję albo dodać, usunąć, przestawić lub zmienić cel kolejnych kroków → zapytaj przed zamknięciem kroku, z opcją „korekta planu”. Wybrana → zapisz to w „Decyzje” z `korekta: trwa`, zamknij krok, jeśli jego zakres jest zrobiony (inaczej zostaw `[~]` ze stanem pracy w „Przebieg”), zaproponuj commit jak w punkcie 7 (krok został `[~]` → tylko katalog planu, bez wpisywania `Pliki kroku:`) i zakończ poleceniem `Nowa sesja: /relay-plan korekta docs/plans/<slug>/<slug>.md — <powód>`.
 - Kod dodany tylko na czas prac (diagnostyka, flagi, stuby) → wpis w „Zmiany tymczasowe” planu.
-- **Krok za duży na jedną sesję** albo do podziału wg „Decyzje”: zatrzymaj się w spójnym stanie (kryterium ukończenia spełnione), zawęź wpis kroku w planie do zrobionej części i napisz w „Przebieg”, co przechodzi dalej. Resztę wstaw bezpośrednio po nim jako krok z tym samym numerem i pierwszą wolną literą (z `3` → `3b`; z `3b` → `3c`, a gdy `3c` jest zajęte → `3d`) z własnym handoffem (`<slug>.STEP3b.md`). Potem zamknij krok wg punktów 5–6 — następnym krokiem jest ten nowy.
+- **Krok za duży na jedną sesję** albo do podziału wg „Decyzje”: zatrzymaj się w spójnym stanie (kryterium ukończenia spełnione), zawęź wpis kroku w planie do zrobionej części i napisz w „Przebieg”, co przechodzi dalej. Resztę wstaw bezpośrednio po nim jako krok z kolejną literą wg „Kolejność prac” i własnym handoffem (np. `<slug>.STEP3b.md`). Potem zamknij krok wg punktów 5–6 — następnym krokiem jest ten nowy.
 
 ## 5. Weryfikuj uruchomieniem, nie deklaracją
 
 Build, testy i sprawdzenia z „Weryfikacja” handoffu — metodą z planu; wynik porównaj ze stanem wyjściowym (`artifacts/baseline.md`) wg „Stan wyjściowy i kryterium ukończenia”. Artefakty zapisuj w `artifacts/` z sufiksem `_step{N}`. Wyniki, także porażki, zapisz w „Przebieg”.
 
+- Uruchamiasz aplikację → własna instancja na wolnym porcie i tymczasowych danych. Zanim coś do niej wyślesz, potwierdź, że na porcie nasłuchuje twój proces; cudzego nie używaj i nie zatrzymuj.
 - Kryterium niespełnione → krok nie dostaje `[x]`. Nie da się tego naprawić w zakresie kroku → zapytaj.
-- Sprawdzenie wymaga człowieka (urządzenie, dostęp, ocena) → napisz, co zrobić i jaki wynik podać, i poczekaj na wynik.
+- Sprawdzenie wymaga człowieka, ale obejmuje je scenariusz użytkownika, a dalsza praca nie zależy od wyniku → nie czekaj; w „Przebieg” i nocie wpisz `do sprawdzenia w S<n>`.
+- Inne sprawdzenie wymaga człowieka (urządzenie, dostęp, ocena) → napisz, co zrobić i jaki wynik podać, i poczekaj na wynik.
 - Czego nie da się zweryfikować — napisz wprost dlaczego.
 
 ## 6. Zamknij krok
@@ -92,7 +94,7 @@ Nie masz kontaktu z użytkownikiem. Orkiestrator przekaże mu twoje pytania, zap
 - **Krok nie może się zacząć** — plan albo STEP1 to `szkic`, w „Decyzje” jest `korekta: trwa`, krok jest `[-]`, wcześniejszy krok jest otwarty → `BLOKADA`; niczego nie zapisuj i nie oznaczaj kroku `[~]`.
 - **Przed krokiem jest otwarty `P*` albo następny wpis to `R`** → `REVIEW`; nie ładuj `relay-review`.
 - **Rozjazd**, także przy uzupełnianiu handoffu → zawsze `BLOKADA`, nawet gdy widzisz rozsądne opcje.
-- **Potrzebne działanie użytkownika** — weryfikacja ręczna, urządzenie, dostęp, czerwony build albo testy bez rozwiązania w zakresie kroku → `BLOKADA`.
+- **Potrzebne działanie użytkownika** — weryfikacja przez człowieka (poza sprawdzeniem odłożonym do scenariusza, punkt 5), urządzenie, dostęp, czerwony build albo testy bez rozwiązania w zakresie kroku → `BLOKADA`.
 - **Każde inne „zapytaj”** (baza, bramka, korekta planu) → `PYTANIE`. Nie wybieraj opcji za użytkownika i nie zgaduj odpowiedzi. Otwarte pytania planu: założenie albo `PYTANIE` wg „Decyzje i pytania”.
 - **Krok za duży** → po zamknięciu zawężonego kroku status `CZĘŚCIOWY`.
 - **Krok zamknięty** → `WYKONANY`.

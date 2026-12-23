@@ -20,7 +20,7 @@ Poprzedni plan: <link względny do planu | brak>
 
 | Element | Jak sprawdzić |
 |---|---|
-| <zachowanie, kontrakt publiczny, format danych, kompatybilność, konfiguracja…> | <test, komenda, scenariusz> |
+| <zachowanie, kontrakt publiczny, format danych, kompatybilność, konfiguracja…> | <test, komenda, scenariusz S…> |
 
 ## Jak to działa teraz
 
@@ -52,15 +52,25 @@ Poprzedni plan: <link względny do planu | brak>
 
 ## Weryfikacja
 
-<Jak sprawdzamy cele — tej samej metody używają kroki i review. Metodę, która nie mieści się w komórce, opisz pod tabelą jako blok S1, S2… i odwołaj się do niej.>
+<Jak sprawdzamy cele — tej samej metody używają kroki i review. Pomiar albo komendę, która nie mieści się w komórce, opisz pod tabelą jako blok M1, M2… i odwołaj się do niej.>
 
-| Cel | Metoda (komenda, scenariusz, dane, warunki) | Wartość wyjściowa | Oczekiwana |
+| Cel | Metoda (komenda, scenariusz S…, dane, warunki) | Wartość wyjściowa | Oczekiwana |
 |---|---|---|---|
 | 1 | <…> | <wartość | do ustalenia w kroku N> | <…> |
+
+### Scenariusze
+
+<!-- Zasady: kontrakt, „Scenariusze”. Wyniki są w review/scenarios_r{K}.md, nie tutaj. Nie ma czego uruchomić → zamiast bloków „(brak) — {powód}”.
+Scenariusz użytkownika ma nagłówek: **S{n} · użytkownik (powód: {czego agent nie ma albo nie może})** — {zachowanie} -->
+**S1 · agent** — <zachowanie widoczne z zewnątrz>
+- Warunki: <stan, konto i dane przed startem>
+- Działania: 1. <…> 2. <…>
+- Oczekiwane: <co dokładnie widać, także po odświeżeniu albo ponownym uruchomieniu>
 
 ## Środowisko i pułapki
 
 - Build: `<komenda>` · testy: `<komenda>` · linter: `<komenda | brak>`
+- Aplikacja: <start: komenda z wolnym portem i tymczasowymi danymi · gotowa, gdy … · sterowanie: przeglądarka, API, CLI… · dane i konta: … · sprzątanie: … · sprawdzone: data | brak — powód | ustala krok N>
 - Stan wyjściowy: <podsumowanie buildu i testów na bazowym SHA, szczegóły: [`artifacts/baseline.md`](artifacts/baseline.md) | nieustalony — powód, ustala krok 1>
 - <Pułapka> — <obejście z gotową komendą>.
 
@@ -84,7 +94,7 @@ R. [ ] **Review i podsumowanie.**
 
 <!-- Wpis review pośredniego, w osobnym akapicie po kroku:
 
-P{n}. [ ] **Review pośredni po kroku {N}.** Zakres: kroki {M}–{N}; cele: {numery}.
+P{n}. [ ] **Review pośredni po kroku {N}.** Zakres: kroki {M}–{N}; cele: {numery}; scenariusze: {numery, tylko gdy opierają się na nich dalsze kroki}.
 
 Wpis w trakcie kroku: `[~]`, a po tytule „W toku {data}.”
 Wpis po wykonaniu kroku:

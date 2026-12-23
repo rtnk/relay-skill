@@ -7,7 +7,7 @@ description: Orkiestrator sztafety relay - z jednej sesji prowadzi plan docs/pla
 
 Najpierw załaduj skill `relay-contract` — statusy, „Kolejność prac”, „Stan repozytorium”, „Gałąź i commit”, „Wynik kroku”.
 
-Działa w **sesji głównej**, bo tylko ona rozmawia z użytkownikiem. Działasz jako subagent → zatrzymaj się i zwróć: „relay-run wymaga sesji głównej”. Kroki realizuje agent `relay-runner` (skill `relay-step` w trybie subagenta), review — agent `relay-reviewer` wg procedury `relay-review`.
+Działa w **sesji głównej**, bo tylko ona rozmawia z użytkownikiem. Działasz jako subagent → zatrzymaj się i zwróć: „relay-run wymaga sesji głównej”. Kroki realizuje agent `relay-runner` (skill `relay-step` w trybie subagenta), scenariusze — `relay-verifier`, review — `relay-reviewer`, oba wg procedury `relay-review`.
 
 Orkiestrator nie czyta kodu i go nie zmienia, nawet przy drobnym kroku. Zna plan, wyniki subagentów i polecenia kontrolne — dzięki temu jego kontekst wystarcza na cały plan. Pisze tylko w katalogu planu `docs/plans/<slug>/` (ścieżki niżej są względem niego); poza nim używa tylko gita oraz komend buildu, testów i lintera z planu.
 
@@ -100,13 +100,15 @@ Lista pusta albo polityka bez commitów → w `run.md` wpisz „bez commita”; 
 
 Załaduj skill `relay-review` i wykonaj jego procedurę w tej sesji dla wpisu `P*` albo `R` (sekcja „Wywołanie z relay-run”); wpis `[~]` wznawia od miejsca przerwania. Decyzje o znaleziskach podejmuje użytkownik.
 
+Użytkownik nie podaje jeszcze wyników swoich scenariuszy → wpis zostaje `[~]`; przejdź do „Zakończenia” ze stanem `przerwany`.
+
 Po rundzie: wiersz w `run.md`, commit samego katalogu planu wg polityki (po zamknięciu `R` — dopiero w „Zakończeniu”) i powrót do pętli (wybrano korektę planu → jej krok 5): kroki poprawek stoją przed wpisem review, więc następny wpis wskaże je sam.
 
 ## 4. Zakończenie
 
-1. `run.md`: ostatni wiersz i `Stan przebiegu: zakończony` (zakres wykonany) albo `przerwany` (przerwanie, korekta planu).
-2. Zakres wykonany → commit katalogu planu wg polityki; jego SHA podaj tylko w odpowiedzi.
-3. Krótko dla użytkownika: zrealizowane i pominięte kroki, decyzje podjęte w trakcie, commity (SHA) albo lista niezacommitowanych plików, werdykt review i link do „Podsumowania”, co zostało.
+1. `run.md`: ostatni wiersz i `Stan przebiegu: zakończony` (zakres wykonany) albo `przerwany` (przerwanie, korekta planu, czekanie na scenariusze użytkownika).
+2. Zakres wykonany albo czekanie na scenariusze użytkownika → commit katalogu planu wg polityki; jego SHA podaj tylko w odpowiedzi.
+3. Krótko dla użytkownika: zrealizowane i pominięte kroki, decyzje podjęte w trakcie, commity (SHA) albo lista niezacommitowanych plików, werdykt review, scenariusze czekające na użytkownika, link do „Podsumowania”, co zostało.
 4. Polecenia, gdy coś zostało:
    - korekta planu: `Nowa sesja: /relay-plan korekta docs/plans/<slug>/<slug>.md — <powód>`, a potem `/relay-run docs/plans/<slug>/<slug>.md`,
    - pozostałe przypadki: `/relay-run docs/plans/<slug>/<slug>.md`.

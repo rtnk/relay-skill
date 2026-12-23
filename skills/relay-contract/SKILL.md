@@ -1,11 +1,11 @@
 ---
 name: relay-contract
-description: Wspólny kontrakt rodziny relay (sztafeta świeżych agentów) dla zmian wieloetapowych - katalog docs/plans/{slug}/ (plan, handoffy STEP{N}, artifacts/, review/), statusy, zamykanie kroku, kontrola rozjazdu, stopka handoffu, szablony, skrypt kontroli spójności. Ładowany przez skille relay-plan, relay-step, relay-review i relay-run oraz agenta relay-runner. Samodzielnie tylko, gdy użytkownik pyta o format planu lub handoffu albo prosi o sprawdzenie spójności plików planu.
+description: Wspólny kontrakt rodziny relay (sztafeta świeżych agentów) dla zmian wieloetapowych - katalog docs/plans/{slug}/ (plan, handoffy STEP{N}, artifacts/, review/), statusy, scenariusze, zamykanie kroku, kontrola rozjazdu, stopka handoffu, szablony, skrypt kontroli spójności. Ładowany przez skille relay-plan, relay-step, relay-review i relay-run oraz agenta relay-runner. Samodzielnie tylko, gdy użytkownik pyta o format planu lub handoffu albo prosi o sprawdzenie spójności plików planu.
 ---
 
 # relay-contract — wspólne zasady sztafety
 
-**Relay** to sztafeta świeżych sesji: `relay-plan` tworzy plan i handoffy → `relay-step` realizuje po jednym kroku na sesję → `relay-review` zleca niezależny review i zamyka plan albo dodaje kroki poprawek. Kroki i review prowadzi użytkownik albo z jednej sesji orkiestrator `relay-run`.
+**Relay** to sztafeta świeżych sesji: `relay-plan` tworzy plan i handoffy → `relay-step` realizuje po jednym kroku na sesję → `relay-review` zleca przejście scenariuszy i niezależny review, a potem zamyka plan albo dodaje kroki poprawek. Kroki i review prowadzi użytkownik albo z jednej sesji orkiestrator `relay-run`.
 
 Ścieżki: `references/…` i `scripts/…` od katalogu tego skilla, `artifacts/…` i `review/…` od katalogu planu `docs/plans/<slug>/`, pozostałe od katalogu głównego repozytorium — z niego uruchamiaj też polecenia gita.
 
@@ -20,7 +20,15 @@ description: Wspólny kontrakt rodziny relay (sztafeta świeżych agentów) dla 
 - Kroki realizacyjne: `N.`; wstawiony między istniejące i reszta z podziału — ten sam numer, pierwsza wolna litera (z `3` → `3b`, z `3b` → `3c`). Niczego nie przenumerowuj. Review pośredni: `P1.`, `P2.`…, końcowy: `R.` — bez handoffów.
 - **Następny wpis:** pierwszy `[~]`, a jeśli go nie ma — pierwszy `[ ]`. `P*` i `R` wykonuje `relay-review`. W „Decyzje” jest wpis z `korekta: trwa` → niczego nie realizuj ani nie recenzuj; podaj `/relay-plan korekta docs/plans/<slug>/<slug>.md` (tryb subagenta: `BLOKADA`).
 - **Wpis review:** `[ ]` → `[~]` (runda trwa albo czeka na decyzje) → `[x]`; po decyzji o poprawkach, korekcie albo kolejnej rundzie wraca do `[ ]`. `P*`, po którym nie ma już kroków → `[-]`. Kroki poprawek wstaw bezpośrednio przed nim: przed `P*` z literą, przed `R` z kolejnym numerem. Po nich ten sam wpis idzie jako kolejna runda.
-- **Nota review**, osobna linia na rundę: na starcie `Runda K: trwa; drzewo: <odcisk>` (przy podziale dalej `; części: A, B: <ścieżki>…`), po zapisaniu raportu `Runda K: [raport](review/review_r{K}.md), drzewo: <odcisk>, werdykt: …, decyzje: oczekują | D7–D9 | brak`. `K` jest wspólne dla całego planu: najwyższy numer z `review/review_r*.md` + 1. Zamykany `P*` dostaje też `HEAD po review:` — SHA z pola „Zakres” raportu, `brak — niezacommitowane zmiany` (pliki poza katalogiem planów) albo `brak — obszar bez review`.
+- **Nota review**, osobna linia na rundę: na starcie `Runda K: trwa; drzewo: <odcisk>` (przy podziale dalej `; części: A, B: <ścieżki>…`), po zapisaniu raportu `Runda K: [raport](review/review_r{K}.md), [scenariusze](review/scenarios_r{K}.md), drzewo: <odcisk>, werdykt: …, decyzje: oczekują | D7–D9 | brak` (link do scenariuszy, gdy je przechodzono; gdy czeka na użytkownika, na końcu `, scenariusze użytkownika: oczekują`). `K` jest wspólne dla całego planu: najwyższy numer z `review/review_r*.md` + 1. Zamykany `P*` dostaje też `HEAD po review:` — SHA z pola „Zakres” raportu, `brak — niezacommitowane zmiany` (pliki poza katalogiem planów) albo `brak — obszar bez review`.
+
+## Scenariusze
+
+Scenariusz `S<n>` („Weryfikacja” planu) to zachowanie widoczne z zewnątrz: warunki, działania, oczekiwany wynik. Jest metodą sprawdzenia celu albo warunku do zachowania, więc nie powtarza ich treści. Numeru nie używaj ponownie.
+
+- **Wykonawca:** `agent`, gdy istnieje jakikolwiek sposób sprawdzenia; `użytkownik (powód: …)` tylko dla fizycznego urządzenia, konta lub dostępu, którego agent nie ma, oceny wymagającej człowieka i nieodwracalnego działania na prawdziwych danych. „Trudne do zautomatyzowania” nie jest powodem.
+- **Kiedy:** w rundzie review, przez agenta `relay-verifier`: w `R` wszystkie, w `P*` tylko wymienione we wpisie. Sprawdzenie przez krok, który pisał kod, się nie liczy.
+- **Wynik:** `działa`, `nie działa`, `niesprawdzony` albo `oczekuje` (na użytkownika) — ważny tylko dla odcisku drzewa, na którym powstał. `R` zamyka się, gdy każdy scenariusz ma `działa` albo dopisek `→ D<n>`.
 
 ## Zamykanie kroku
 
@@ -77,8 +85,8 @@ else echo "zapytaj o bazę"; fi
 - **Decyzje** — rejestr `D1, D2…` w planie, z autorem `użytkownik` albo `agent`. Krok dopisuje własne jako `agent`, w granicach tego, co zmienia sam; istniejące zmienia tylko użytkownik. Wpis w „Decyzje” ma pierwszeństwo przed handoffem, który nazywa sprawę otwartą.
 - **Wybrana „korekta planu”** → wpis w „Decyzje” z powodem i dopiskiem `korekta: trwa`; usuwa go `relay-plan` po zakończeniu korekty.
 - **Pytanie do użytkownika** jest numerowane, z rekomendacją i skutkiem każdej opcji. ID: otwarte pytania planu `Q<n>`, pytania z kroku N `Q<N>.<n>` (np. `Q3.1`). Odpowiedź → wpis `D…` w „Decyzje”; otwarte pytanie planu zostaje z dopiskiem `→ D<n>`.
-- **Krok zmienia sam, z notą:** sposób realizacji własnego kroku w ramach jego celu; kotwice, wartości, szczegóły i opisy kolejnych kroków w ramach ich celu; podział własnego kroku.
-- **Wymaga decyzji użytkownika:** zmiana zachowania, kontraktu publicznego albo istniejących testów; Cele, Co musi zostać zachowane, Poza zakresem, istniejące decyzje; dodanie, usunięcie, zamiana kolejności albo zmiana celu kolejnych kroków (opcja „korekta planu”, wykonuje ją `relay-plan`).
+- **Krok zmienia sam, z notą:** sposób realizacji własnego kroku w ramach jego celu; kotwice, wartości, szczegóły i opisy kolejnych kroków w ramach ich celu; podział własnego kroku; warunki i działania scenariusza, gdy zmieniła się tylko droga (na końcu bloku dopisz `- Zmienione w kroku N: <co>`).
+- **Wymaga decyzji użytkownika:** zmiana zachowania, kontraktu publicznego albo istniejących testów; Cele, Co musi zostać zachowane, Poza zakresem, istniejące decyzje; oczekiwany wynik, wykonawca, dodanie i usunięcie scenariusza; dodanie, usunięcie, zamiana kolejności albo zmiana celu kolejnych kroków (opcja „korekta planu”, wykonuje ją `relay-plan`).
 - **Otwarte pytanie planu dotyczące kroku:** ręcznie → zapytaj na starcie. Tryb subagenta → przyjmij założenie z planu i zapisz to w „Przebieg”; dotyka zachowania, kontraktu albo istniejących testów → `PYTANIE`.
 - **Tryb subagenta** (krok uruchomiony przez `relay-run`): zamiast pytać zapisz pytanie i stan pracy w „Przebieg” i zwróć „Wynik kroku”; tam też wyjątek, gdy krok nie mógł się zacząć.
 
@@ -143,8 +151,10 @@ Zmienna nierozwinięta → podstaw katalog tego skilla. `BŁĄD` (kod 1) popraw,
 | `artifacts/` | logi, pomiary, zrzuty: wyjściowe bez sufiksu, po kroku N z `_step{N}` | każdy krok |
 | `artifacts/baseline.md` | stan wyjściowy buildu i testów | `relay-plan`, krok 1 (gdy nieustalony); po przesunięciu bazy krok, review albo `relay-run` |
 | `artifacts/run.md` | dziennik orkiestratora, `Stan przebiegu:` | `relay-run` |
+| `artifacts/scenarios_r{K}/` | dowody scenariuszy z rundy K: tekst idzie do commita, zrzuty zostają lokalnie (`.gitignore` w katalogu) | `relay-verifier` |
 | `review/plan_check.md` | kontrola planu przed startem | `relay-plan`, `relay-review` |
 | `review/review_r{K}.md` | raport rundy K; przy podziale zestawienie części `review_r{K}_A.md`, `_B.md`… | `relay-review` |
+| `review/scenarios_r{K}.md` | wyniki scenariuszy z rundy K i instrukcje dla użytkownika | `relay-verifier`; wyniki użytkownika i `→ D<n>`: `relay-review` |
 
 - `docs/plans/` jest domyślny; konwencje repozytorium mogą wskazać inny katalog. `<slug>`: kebab-case, obszar + cel, np. `orders-sync-retry`.
 - Linki między plikami planu są względne; do innego planu: `../<inny-slug>/<inny-slug>.md`.
@@ -161,7 +171,3 @@ Zmienna nierozwinięta → podstaw katalog tego skilla. `BŁĄD` (kod 1) popraw,
 ## Stopka handoffu
 
 Każdy handoff kończy się blokiem od `---` i `relay-footer v2` z `references/handoff-template.md`, skopiowanym 1:1 — bez parafrazy, skrótów i tekstu pod nim. Plan ze stopkami v1 zostaje przy v1: nowy handoff dostaje stopkę z sąsiedniego. Zmiana treści = nowa wersja, także w `scripts/relay-check.sh`.
-
-## Kto czego używa
-
-Zmiana nazwy sekcji, statusu, ścieżki albo stopki tutaj wymaga przejrzenia szablonów w `references/`, skryptu, skilli `relay-plan`, `relay-step`, `relay-review`, `relay-run` oraz agentów `relay-runner` (krok w trybie subagenta), `relay-plan-reviewer` (kontrola planu przed startem) i `relay-reviewer` (review diffu).
