@@ -1,20 +1,20 @@
-# Wznowienie planowania
+# Resuming planning
 
-Plan ma `Status planu: szkic`, więc żaden krok nie jest rozpoczęty.
+The plan has `Status planu: szkic`, so no step has been started.
 
-1. Przeczytaj plan, istniejące handoffy, `artifacts/` i `review/plan_check.md`. Zapisanych ustaleń nie analizuj od nowa.
-2. Sprawdź stan repozytorium:
-   - bieżąca gałąź inna niż `Gałąź robocza` → zapytaj, na której planować,
-   - `git diff --name-only <Bazowy SHA> HEAD -- :/ ':/!docs/plans'` zwraca pliki albo błąd → ustaw `Bazowy SHA` na bieżący HEAD, sprawdź ponownie kotwice w tych plikach, powtórz stan wyjściowy i odśwież „Stan repozytorium” w STEP1, jeśli już jest. Wyjątek: te commity to zmiany, które plan ma obejmować → baza zostaje,
-   - niezacommitowane zmiany, o których plan nie mówi → jak w punkcie 2 procedury `relay-plan`.
-3. Kontynuuj procedurę `relay-plan` od pierwszego punktu bez kompletnego wyniku:
+1. Read the plan, existing handoffs, `artifacts/` and `review/plan_check.md`. Do not repeat the analysis of recorded findings.
+2. Check the state of the repository:
+   - if the current branch is not `Gałąź robocza`, ask on which one to plan,
+   - if `git diff --name-only <Bazowy SHA> HEAD -- :/ ':/!docs/plans'` returns files or an error, set `Bazowy SHA` to the current HEAD, check the anchors in these files again, repeat the baseline and refresh „Stan repozytorium” in STEP1, if it exists. Exception: if these commits are the changes the plan is to cover, the base stays,
+   - treat uncommitted changes that the plan does not mention as in point 2 of the procedure in `relay-plan`.
+3. Continue the procedure of `relay-plan` from the first point without a complete result:
 
-   | Czego brakuje | Punkt |
+   | What is missing | Point |
    |---|---|
-   | linia `Stan wyjściowy:` albo `Aplikacja:` niewypełniona | 4 |
-   | linia `Do rozpoznania:` albo pola `<…>` w „Jak to działa teraz” lub „Problemy” | 5 |
-   | odpowiedź na pytanie, na które punkt 6 każe poczekać | 6 |
-   | pola `<…>` w pozostałych sekcjach planu | 7 |
-   | handoff kroku 1 albo jego sekcje | 8 |
-   | nic; jest `review/plan_check.md` → zacznij od braków spoza linii `Poprawione:` | 9 |
-   | zgoda na scenariusze w „Decyzje” | 10 |
+   | the line `Stan wyjściowy:` or `Aplikacja:` is not filled in | 4 |
+   | the line `Do rozpoznania:` exists, or fields `<…>` in „Jak to działa teraz” or „Problemy” | 5 |
+   | the answer to a question for which point 6 says to wait | 6 |
+   | fields `<…>` in other sections of the plan | 7 |
+   | the handoff of step 1, or some of its sections | 8 |
+   | nothing; if `review/plan_check.md` exists, start with the gaps not listed in `Poprawione:` | 9 |
+   | consent to the scenarios in „Decyzje” | 10 |

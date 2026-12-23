@@ -1,15 +1,15 @@
-# Poprawki i kolejna runda
+# Fixes and the next round
 
-Numery punktów bez nazwy pliku odnoszą się do `relay-review`.
+Section numbers refer to `relay-review`.
 
-## Kroki poprawek
+## Fix steps
 
-1. Pogrupuj znaleziska w jak najmniej kroków mieszczących się w jednej sesji; zakres kroku = ID znalezisk. Numer i miejsce wg „Kolejność prac” w kontrakcie: przed `P*` pierwsza wolna litera po ostatnim kroku (`3b`), przed `R` kolejny numer.
-2. Napisz handoff pierwszego z nich wg szablonu, `gotowy`; kolejnym wystarczą `Notatki:` we wpisie z tym samym zakresem wiedzy:
-   - „Stan repozytorium” — bieżący; „Stan po kroku K” — ostatni zamknięty krok, z jego „Przebieg”, i link do raportu,
-   - „Pliki i symbole” — kotwice z raportu; brakującą oznacz „do potwierdzenia w kroku {N}”,
-   - „Weryfikacja” — dla każdego ID sprawdzenie, które pokaże, że znalezisko zniknęło, oraz metody z planu dla dotkniętych celów i warunków.
-3. Potem w jednym zapisie planu: wpisy kroków bezpośrednio przed wpisem review, wpis review z powrotem `[ ]` (noty rund zostają), `Status planu: w toku`.
+1. Group the findings into as few steps as possible, each small enough for one session. The scope of a step is the IDs of its findings. Number and place follow "Order of work" of the contract: before `P*`, the first free letter after the last step (`3b`); before `R`, the next number.
+2. Write the handoff of the first one from the template, `gotowy`. For the others, `Notatki:` in the entry with the same range of knowledge is enough:
+   - „Stan repozytorium” is the current state; „Stan po kroku K” describes the last closed step, from its „Przebieg”, with a link to the report,
+   - „Pliki i symbole” has the anchors from the report; mark a missing one „do potwierdzenia w kroku {N}”,
+   - „Weryfikacja” has, for every ID, a check that shows that the finding is gone, and the methods from the plan for the affected goals and conditions.
+3. Then in one write of the plan: the entries of the steps directly before the review entry, the review entry back to `[ ]` (the notes of the rounds stay), `Status planu: w toku`.
 
    ```markdown
    3b. [ ] **Poprawki po review pośrednim.** Zakres: R1-1, R1-2. Handoff: [`STEP3b`](<slug>.STEP3b.md)
@@ -18,20 +18,20 @@ Numery punktów bez nazwy pliku odnoszą się do `relay-review`.
       Runda 1: [raport](review/review_r1.md), drzewo: 3f2a9c1…, werdykt: WYMAGA POPRAWEK, decyzje: D4–D5
    ```
 
-Handoffu następnego kroku realizacyjnego za `P*` nie zmieniaj, poza dopisaniem znalezisk odłożonych do niego — zaktualizuje go ostatni krok poprawek przy zamykaniu.
+Do not change the handoff of the next implementation step after `P*`, except for adding the findings deferred to it; the last fix step updates it while closing.
 
-## Scenariusze w kolejnej rundzie
+## Scenarios in the next round
 
-Podziel scenariusze agenta, które obejmuje ten wpis:
+Divide the agent's scenarios that this entry covers:
 
-- **dotknięte** — bez wyniku `działa` w poprzedniej rundzie, powiązane z poprawionym znaleziskiem albo z celem lub warunkiem, na który mogły wpłynąć `Pliki kroku:` poprawek. Wątpliwość → dotknięty,
-- **pozostałe**,
-- **rozstrzygnięte** — wynik z `→ D<n>`; tych nie zlecaj.
+- **affected:** without the result `działa` in the previous round, or connected with a fixed finding, or with a goal or condition that `Pliki kroku:` of the fixes may have influenced. When in doubt, treat a scenario as affected,
+- **remaining,**
+- **settled:** the result has `→ D<n>`; do not order these.
 
-| Sytuacja | Co zlecić `relay-verifier` |
+| Situation | What to order from `relay-verifier` |
 |---|---|
-| `Pliki kroku:` poprawek to wyłącznie testy i dokumentacja | nic |
-| `P*` | dotknięte; nie ma takich → nic |
-| `R` | `Scenariusze: <dotknięte>; potem: <pozostałe>`; nie ma dotkniętych → wszystkie pozostałe w `Scenariusze:` |
+| `Pliki kroku:` of the fixes are only tests and documentation | nothing |
+| `P*` | the affected ones; if there are none, nothing |
+| `R` | `Scenariusze: <dotknięte>; potem: <pozostałe>`; if none are affected, all remaining ones in `Scenariusze:` |
 
-Scenariusze po `potem:` agent przejdzie tylko wtedy, gdy wszystkie dotknięte działają: po porażce i tak będzie kolejna runda. Wiersze niezlecone i pominięte przepisz z poprzedniego raportu wg `references/scenarios.md` z `relay-contract`.
+The agent goes through the scenarios after `potem:` only when all affected ones work, because after a failure there will be another round anyway. Copy the rows that were not ordered or were left out from the previous report as described in `references/scenarios.md` of `relay-contract`.

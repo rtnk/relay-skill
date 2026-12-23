@@ -1,14 +1,14 @@
-# Przesunięta baza
+# Moved base
 
-Sprawdzenie „Bazowy SHA” zwróciło:
+What to do with the result of the base SHA check:
 
-- **„przesuń”** → `Bazowy SHA: <nowy> (<data>; wcześniej <stary>)`. Porażki nowej bazy ustal testami na niej w tymczasowym `git worktree` poza repozytorium i dopisz do `artifacts/baseline.md`; nie da się → dopisz „nieustalone po przesunięciu bazy”. Wyjątek: `git log --oneline $base..$mb` zawiera zmiany tego planu (gałąź scalono do docelowej) → nie przesuwaj, zapytaj o bazę.
-- **„zapytaj o bazę”** → odpowiedź zapisz w „Decyzje”; o to samo `$mb` nie pytaj ponownie.
+- **„przesuń na …”:** set `Bazowy SHA: <nowy> (<data>; wcześniej <stary>)`. Find out the failures of the new base by running the tests on it in a temporary `git worktree` outside the repository and add them to `artifacts/baseline.md`; if that is impossible, add „nieustalone po przesunięciu bazy”. Exception: if `git log --oneline $base..$mb` contains changes of this plan (the branch was merged into the target), do not move the base; treat it as „zapytaj o bazę” below.
+- **„zapytaj o bazę”:** ask, and record the answer in „Decyzje”. Do not ask again about the same `$mb`.
 
-Po wciągnięciu gałęzi docelowej (gdy robocza jest inna) jej pliki nie są rozjazdem:
+After the target branch has been merged into a different working branch, its files are not drift:
 
 ```bash
 git -c core.quotePath=false diff --name-only --no-renames $(git merge-base <HEAD z handoffu> <docelowa>) $(git merge-base HEAD <docelowa>)
 ```
 
-Sprawdź wtedy kotwice kroku jeszcze raz.
+In that case check the anchors of the step once more.

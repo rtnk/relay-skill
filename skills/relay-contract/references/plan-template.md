@@ -1,6 +1,6 @@
-# Szablon planu `docs/plans/<slug>/<slug>.md`
+# Template of the plan `docs/plans/<slug>/<slug>.md`
 
-Zastąp każde `<…>` treścią — pole zostawione dosłownie to błąd w „Kontroli spójności”. Sekcji nie usuwaj — pustą oznacz „(brak)”; kolejne sesje i recenzent szukają ich po nazwach. „Kolejność prac” zostaje ostatnia. Komentarze `<!-- -->` zostają w pliku — to instrukcje dla kolejnych sesji.
+Replace every `<…>` with content; a field left as it is fails the consistency check. Do not remove sections, mark an empty one „(brak)”: later sessions and the reviewer look them up by name. „Kolejność prac” stays the last section. The comments `<!-- -->` stay in the file, because they are instructions for later sessions.
 
 ```markdown
 # Plan: <cel w kilku słowach>

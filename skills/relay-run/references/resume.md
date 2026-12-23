@@ -1,8 +1,8 @@
-# Przerwanie i wznowienie
+# Interrupting and resuming
 
-Stan jest w plikach: statusy w planie, „Przebieg” kroków, `run.md`. Ponowne `/relay-run` zaczyna od „Start — bramka”, z różnicami:
+The state is in the files: statuses in the plan, „Przebieg” of the steps, `run.md`. A repeated `/relay-run` starts from "Start gate", with these differences:
 
-- Zamiast pytań o zakres, commity i pauzy pokaż ustawienia z `run.md` i zapytaj, czy obowiązują. `Stan przebiegu: zakończony` → o zakres zapytaj na nowo, bo poprzedni jest wykonany. O pliki z jego listy zaakceptowanych nie pytaj ponownie. Przy `Stan przebiegu: trwa` upewnij się też, że przebieg nie działa w innej sesji.
-- Ostatni zamknięty krok nie ma wiersza w `run.md` albo ma pustą kolumnę „Commit” → przed pętlą dokończ jego kontrolę i commit.
-- Krok `[~]` z ostatnim zwrotem `PYTANIE` albo `BLOKADA` bez rozstrzygnięcia, także po „przerwij” → wróć do tej bramki bez uruchamiania runnera; pytanie jest w „Przebieg” kroku. Inaczej wznów go z „wznowienie po przerwaniu”. Ostatni zwrot to `kontrola: …` albo `BLOKADA` z powodu testów → na mocniejszym modelu („Pętla”, krok 2).
-- Wpis `P*` albo `R` ze statusem `[~]` → sekcja „Review” dokończy rundę.
+- Instead of asking about the scope, commits and pauses, show the settings from `run.md` and ask whether they still apply. After `Stan przebiegu: zakończony`, ask about the scope anew, because the previous one is done. Do not ask again about files from its accepted list. With `Stan przebiegu: trwa`, also make sure that the run is not active in another session.
+- If the last closed step has no row in `run.md` or its „Commit” column is empty, complete its check and commit before the loop.
+- If a step is `[~]` and its last return `PYTANIE` or `BLOKADA` is unresolved, also after the user stopped the run, go back to that gate without starting the runner; the question is in „Przebieg” of the step. Otherwise resume the step with „wznowienie po przerwaniu”; if its last return was `kontrola: …` or a `BLOKADA` caused by tests, on the stronger model (section 2, point 2).
+- If a `P*` or `R` entry is `[~]`, section 3 completes the round.

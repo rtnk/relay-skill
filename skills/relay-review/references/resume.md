@@ -1,10 +1,12 @@
-# Wznowienie review
+# Resuming a review
 
-Numery punktów odnoszą się do `relay-review`.
+Section numbers refer to `relay-review`.
 
-Wpis review ma `[~]`; `K` bierz z jego ostatniej noty. Bieżąca gałąź inna niż `Gałąź robocza` → zapytaj. Potem:
+The review entry is `[~]`; take `K` from its last note. If the current branch is not `Gałąź robocza`, ask. Then:
 
-- **Nie ma `review/review_r{K}.md`** → raport scenariuszy ma `Sprzątanie: w toku` → najpierw zleć `relay-verifier` z `Scenariusze: brak` i `Użytkownika: brak`: tylko ten raport mówi, co zostało po przerwanej sesji, a pozostałości mogą zmieniać odcisk. Potem porównaj odcisk drzewa z notą. Kod albo baza się zmieniły → usuń pliki tej rundy i powtórz ją z tym samym `K` od punktu 2. Bez zmian → zleć tylko to, czego brakuje: scenariusze bez wiersza w `scenarios_r{K}.md` (w kolejnej rundzie z podziałem wg `references/fix-round.md`), potem review, a przy podziale części bez pliku `review_r{K}_*.md` i zestawienie.
-- **Raport jest, a nota ma `trwa` albo `decyzje: oczekują`** → uzupełnij notę i przejdź od razu do bramki (punkt 5). Kod się zmienił → powiedz o tym już w bramce i zaproponuj kolejną rundę.
-- **Nota ma `scenariusze użytkownika: oczekują`** → punkt 7: odczytaj pola `Wynik:` z raportu, niewypełnione pokaż jeszcze raz.
-- **Decyzje są zapisane** → dokończ punkt 6 (brakujące handoffy i wpisy) albo 7.
+- **There is no `review/review_r{K}.md`.** If the scenario report has `Sprzątanie: w toku`, first start `relay-verifier` with `Scenariusze: brak` and `Użytkownika: brak`: only that report says what the interrupted session left behind, and the leftovers may change the fingerprint. Then compare the tree fingerprint with the note.
+  - The code or the base has changed: delete the files of this round and repeat it with the same `K` from section 2.
+  - No change: order only what is missing. First the scenarios without a row in `scenarios_r{K}.md` (in a next round, divided as in `references/fix-round.md`), then the review; for a split review, the parts without a file `review_r{K}_*.md` and the summary.
+- **The report exists and the note has `trwa` or `decyzje: oczekują`.** Complete the note and go straight to the gate (section 5). If the code has changed, say so already at the gate and propose the next round.
+- **The note has `scenariusze użytkownika: oczekują`.** Go to section 7: read the fields `Wynik:` from the report and show the unfilled ones again.
+- **The decisions are recorded.** Complete section 6 (missing handoffs and entries) or section 7.
