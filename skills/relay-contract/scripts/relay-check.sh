@@ -146,6 +146,12 @@ case $status in
   *) err "$slug.md: niedozwolony status planu: $status" ;;
 esac
 
+mode=$(strip_comments "$plan" | field 'Tryb')
+case $mode in
+  '' | 'pełny' | 'lekki') ;;
+  *) [ "$status" = szkic ] || err "$slug.md: niedozwolony tryb: $mode (dozwolone: pełny, lekki)" ;;
+esac
+
 [ "$status" = szkic ] || check_fields "$plan" "$refs/plan-template.md"
 check_links "$plan"
 
@@ -161,6 +167,7 @@ entries=$(strip_comments "$plan" | strip_fences | awk '
 in_progress=''
 open_steps=''
 first_open=''
+closed=''
 step_ids=' '
 while read -r id mark; do
   [ -n "$id" ] || continue
@@ -171,9 +178,21 @@ while read -r id mark; do
   [ "$mark" != '~' ] || in_progress="$in_progress $id"
   case $id in P* | R) continue ;; esac
   step_ids="$step_ids$id "
-  [ -f "$dir/$slug.STEP$id.md" ] || err "$slug.md: wpis $id nie ma pliku $slug.STEP$id.md"
+  # Handoff pisze krok poprzedni, więc dalsze kroki [ ] nie mają jeszcze pliku.
+  if [ ! -f "$dir/$slug.STEP$id.md" ]; then
+    case $mark in
+      -) ;;
+      o)
+        if [ -z "$first_open" ] && [ -n "$closed" ]; then
+          warn "$slug.md: następny krok $id nie ma pliku $slug.STEP$id.md — pisze go sesja tego kroku"
+        elif [ -z "$first_open" ]; then
+          err "$slug.md: wpis $id nie ma pliku $slug.STEP$id.md"
+        fi ;;
+      *) err "$slug.md: wpis $id nie ma pliku $slug.STEP$id.md" ;;
+    esac
+  fi
   case $mark in
-    x | -) ;;
+    x | -) closed=1 ;;
     *) open_steps="$open_steps $id"; [ -n "$first_open" ] || first_open=$id ;;
   esac
 done <<< "$entries"

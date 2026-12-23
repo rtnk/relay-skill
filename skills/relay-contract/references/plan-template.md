@@ -6,6 +6,7 @@ Zastąp każde `<…>` treścią — pole zostawione dosłownie to błąd w „K
 # Plan: <cel w kilku słowach>
 
 Status planu: szkic
+Tryb: <pełny | lekki>
 Gałąź robocza: `<git branch --show-current>` · docelowa: `<origin/main | main | inna>`
 Bazowy SHA: `<git rev-parse --short HEAD>` (<date +%F>)
 Dotyczy: <obszary, moduły, kluczowe pliki>
@@ -85,10 +86,11 @@ Scenariusz użytkownika ma nagłówek: **S{n} · użytkownik (powód: {czego age
 
 ## Kolejność prac
 
-Każdy krok to jedna świeża sesja z handoffem `STEP{N}` w tym katalogu; wpisy `P{n}` i `R` to review, bez handoffu. Statusy: `[ ]` zaplanowany · `[~]` w toku · `[x]` wykonany · `[-]` anulowany.
+Handoff `STEP{N}` pisze krok poprzedni przy zamykaniu, więc dalsze kroki mają tu tylko `Notatki:`. Wpisy `P{n}` i `R` to review, bez handoffu. Statusy: `[ ]` zaplanowany · `[~]` w toku · `[x]` wykonany · `[-]` anulowany.
 
 1. [ ] **<Krok 1>.** <Zakres w 1–3 zdaniach.> Handoff: [`STEP1`](<slug>.STEP1.md)
-2. [ ] **<Krok 2>.** <…> Handoff: [`STEP2`](<slug>.STEP2.md)
+2. [ ] **<Krok 2>.** <Zakres w 1–3 zdaniach.>
+   Notatki: <kotwice, wartości i ustalenia z analizy, których nie ma w innych sekcjach planu | brak>
 
 R. [ ] **Review i podsumowanie.**
 
@@ -96,6 +98,7 @@ R. [ ] **Review i podsumowanie.**
 
 P{n}. [ ] **Review pośredni po kroku {N}.** Zakres: kroki {M}–{N}; cele: {numery}; scenariusze: {numery, tylko gdy opierają się na nich dalsze kroki}.
 
+Kto pisze handoff kroku, przenosi do niego `Notatki:`, a w ich miejsce wstawia: Handoff: [`STEP{N}`]({slug}.STEP{N}.md)
 Wpis w trakcie kroku: `[~]`, a po tytule „W toku {data}.”
 Wpis po wykonaniu kroku:
 

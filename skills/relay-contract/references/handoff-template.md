@@ -1,14 +1,13 @@
 # Szablon handoffu `docs/plans/<slug>/<slug>.STEP{N}.md`
 
-Zastąp każde `<…>` treścią — pole zostawione dosłownie w handoffie `gotowy` to błąd w „Kontroli spójności”. Sekcji nie usuwaj — pustą oznacz „(brak)”. Komentarze `<!-- -->` zostają (to instrukcje dla sesji kroku). Stopkę kopiuj 1:1; pod nią nic nie dopisuj. Linki są względne — handoff leży w katalogu planu.
+Handoff powstaje dla najbliższego kroku, od razu jako `gotowy`, z wszystkimi sekcjami: „Warunki konieczne” z „Co musi zostać zachowane” planu, pliki, wartości i ustalenia z `Notatki:` wpisu kroku, potwierdzone w kodzie. Pisz tylko to, czego nie ma w planie: sesja kroku przeczyta oba pliki.
 
-- **Szkic** (pisany przy planowaniu): wypełnij co najmniej tytuł, link do planu, Cel, Poza zakresem tego kroku, Pliki i symbole, Warunki konieczne, Weryfikacja. Pozostałe sekcje wypełnij, jeśli już coś o nich wiesz; reszta zostaje jak w szablonie.
-- **Gotowy:** sprawdź i uzupełnij wszystkie sekcje, także „Warunki konieczne” (z „Co musi zostać zachowane” planu), „Kroki” i „Skille do załadowania”, i zmień `Handoff: szkic` na `Handoff: gotowy`.
+Zastąp każde `<…>` treścią — pole zostawione dosłownie w handoffie `gotowy` to błąd w „Kontroli spójności”. Sekcji nie usuwaj — pustą oznacz „(brak)”. Komentarze `<!-- -->` zostają (to instrukcje dla sesji kroku). Stopkę kopiuj 1:1; pod nią nic nie dopisuj. Linki są względne — handoff leży w katalogu planu.
 
 ```markdown
 # Handoff: krok <nr> — <tytuł kroku>
 
-Handoff: <szkic | gotowy>
+Handoff: gotowy
 Plan: [`<slug>.md`](<slug>.md) — przeczytaj: Cele, Co musi zostać zachowane, Decyzje, Otwarte pytania, Weryfikacja, Środowisko i pułapki, Zmiany tymczasowe, Kolejność prac, Poza zakresem. Dodatkowo: <sekcje potrzebne w tym kroku | nic>.
 Poprzednie kroki (tylko w razie potrzeby): <linki do handoffów | brak>
 Artefakty: [`artifacts/`](artifacts/) — wyjściowe bez sufiksu, po kroku K `*_stepK.*`
@@ -45,7 +44,7 @@ Skille do załadowania: <dziedzinowe, bez skilli relay | brak>
 
 1. <Zapis stanu wyjściowego lub pomiar — jeśli krok zmienia coś mierzalnego.>
 2. <Zmiany.>
-3. Build i testy — komendy z „Środowisko i pułapki” w planie.
+3. Build, testy i linter — „Uruchomienie testów” z kontraktu.
 4. Weryfikacja (niżej).
 
 ## Weryfikacja
@@ -57,8 +56,8 @@ Skille do załadowania: <dziedzinowe, bez skilli relay | brak>
 
 - Build przechodzi, brak nowych porażek testów, błędów i ostrzeżeń względem stanu wyjściowego, poza przyjętymi w „Decyzje”.
 - Weryfikacja odhaczona; wyniki, także porażki, i `Pliki kroku:` zapisane w „Przebieg”.
-- Plan zaktualizowany: Decyzje, Środowisko i pułapki, Zmiany tymczasowe, Otwarte pytania (także nowe), opisy kolejnych kroków; po odchyleniu „Proponowane zmiany”.
-- Handoff następnego kroku realizacyjnego gotowy; „Kontrola spójności” bez błędów.
+- Plan zaktualizowany: Decyzje, Środowisko i pułapki, Zmiany tymczasowe, Otwarte pytania (także nowe), wpisy i `Notatki:` kolejnych kroków; po odchyleniu „Proponowane zmiany”.
+- Handoff następnego kroku realizacyjnego napisany i `gotowy`; „Kontrola spójności” bez błędów.
 - Jako ostatni zapis: krok `[x]` z notą, a po ostatnim kroku realizacyjnym także `Status planu: gotowy do review`.
 
 ## Przebieg

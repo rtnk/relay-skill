@@ -1,21 +1,27 @@
 ---
 name: relay-plan
-description: Planuje wieloetapową zmianę, która nie zmieści się w jednej sesji agenta - analizuje kod i tworzy w docs/plans/{slug}/ plan {slug}.md z handoffami {slug}.STEP{N}.md dla sztafety (relay) świeżych sesji zakończonej niezależnym review. Wznawia przerwane planowanie, dopisuje handoffy do istniejącego planu i koryguje plan w toku. Frazy - "przygotuj plan z handoffami", "rozpisz na kroki dla kolejnych agentów", "zaplanuj to etapami", "zrób z tego relay", "dokończ planowanie X", "skoryguj plan X", "relay-plan". Nie używaj dla zmian mieszczących się w jednej sesji.
+description: Planuje zmianę, która nie zmieści się w jednej sesji agenta - analizuje kod i tworzy w docs/plans/{slug}/ plan {slug}.md z pierwszym handoffem dla sztafety (relay) świeżych sesji zakończonej niezależnym review. Tryb lekki - plan, realizacja i niezależny review ryzykownej zmiany w jednej sesji. Wznawia przerwane planowanie, przepisuje istniejący plan i koryguje plan w toku. Frazy - "przygotuj plan z handoffami", "rozpisz na kroki dla kolejnych agentów", "zaplanuj to etapami", "zrób z tego relay", "dokończ planowanie X", "skoryguj plan X", "relay-plan". Nie używaj dla drobnych zmian.
 ---
 
 # relay-plan — plan i handoffy dla sztafety świeżych sesji
 
 Najpierw załaduj skill `relay-contract` — układ katalogu, statusy, stan repozytorium, stopka, kotwice i szablony są tam.
 
-Dla zmian, które nie mieszczą się w jednym kontekście agenta. Jeśli repozytorium ma własny, pełny proces dla nowych funkcji (specyfikacja → zadania → implementacja), użyj go; ten łańcuch jest dla zmian, które takiego procesu nie potrzebują. Użytkownik zleca plan małej zmiany → powiedz jednym zdaniem, że zmieści się w jednej sesji, i zrób, o co prosi.
+Wybierz najtańszy sposób, który wystarczy; ostatecznie zdecydujesz po analizie kodu (punkt 7):
 
-**Nie zmieniaj kodu produkcyjnego.** Eksperyment potrzebny do analizy — tylko lokalnie; odwróć go zaraz po sprawdzeniu.
+- **Bez relay** — drobna zmiana: jeden cel, wynik widać od razu w testach. Powiedz to jednym zdaniem i zrób, o co użytkownik prosi.
+- **Tryb lekki** — mieści się w jednej sesji, ale zmienia zachowanie, ma warunki do zachowania albo użytkownik chce planu i niezależnego review. Procedura z różnicami z sekcji „Tryb lekki”.
+- **Tryb pełny** — nie mieści się w jednej sesji.
+
+Repozytorium ma własny, pełny proces dla nowych funkcji (specyfikacja → zadania → implementacja) → użyj go zamiast relay.
+
+**Nie zmieniaj kodu produkcyjnego**, dopóki plan nie jest `w toku`. Eksperyment potrzebny do analizy — tylko lokalnie; odwróć go zaraz po sprawdzeniu.
 
 ## Procedura
 
 1. **Sprawdź, co już jest.** `ls docs/plans/`, potem:
-   - plan tej zmiany ma `Status planu: szkic` → „Wznowienie planowania”,
-   - prośba o korektę planu z innym statusem → „Korekta planu w toku”,
+   - plan tej zmiany ma `Status planu: szkic` → `references/resume.md` (w katalogu tego skilla),
+   - prośba o korektę planu z innym statusem → `references/correction.md` (tamże),
    - istniejący plan bez handoffów → przepisz go do układu i sekcji szablonu ze `Status planu: szkic`, uzupełnij braki (w tym nagłówek z punktu 2 i stan wyjściowy z punktu 4) i przejdź do punktu 8, bez ponownej pełnej analizy,
    - inny plan o tym obszarze → przeczytaj jego „Podsumowanie” i „Poza zakresem” i podlinkuj go jako „Poprzedni plan”; jest `w toku` → zapytaj, czy rozszerzyć go korektą.
 
@@ -55,22 +61,28 @@ Dla zmian, które nie mieszczą się w jednym kontekście agenta. Jeśli repozyt
    - „Scenariusze” — dla celu widocznego z zewnątrz i dla warunku do zachowania, którego nie pilnuje test; w tabeli zostaje samo `S<n>`. Całe zachowanie, a nie warianty, które sprawdzają testy: zwykle 1–3, najwyżej ok. 8. Konkretne konta, dane i jednoznaczny wynik; wykonawca wg kontraktu. Scenariusz warunku do zachowania przejdź od razu — tak poznasz stan wyjściowy. Biblioteka ze zmianą publicznego API → mały skrypt, który jej używa. Nie ma czego uruchomić → `(brak) — powód`,
    - „Środowisko i pułapki” — komendy buildu i testów, znane pułapki z obejściami,
    - „Poza zakresem” — co świadomie pomijamy i dlaczego,
-   - „Kolejność prac” — krok stoi po tych, od których zależy; w tych granicach najpierw kroki usuwające niepewność (rozpoznanie, brakujący stan wyjściowy), potem w kolejności rosnącego ryzyka. Każdy krok sam spełnia kryterium ukończenia i mieści się w jednej sesji: jeden sprawdzalny rezultat, orientacyjnie do 10–15 zmienianych plików,
+   - „Kolejność prac” — krok stoi po tych, od których zależy; w tych granicach najpierw kroki usuwające niepewność (rozpoznanie, brakujący stan wyjściowy), potem w kolejności rosnącego ryzyka. Każdy krok ma jeden sprawdzalny rezultat, sam spełnia kryterium ukończenia i mieści się w jednej sesji. Podział i `Notatki:` — „Podział na kroki” niżej,
    - review pośrednie `P*` — gdy kroków realizacyjnych jest więcej niż 5: po ryzykownym kroku i po etapie, orientacyjnie co 3–4 kroki, nie tuż przed `R`. We wpisie podaj zakres kroków i cele, które po nich da się sprawdzić, a scenariusze tylko wtedy, gdy opierają się na nich dalsze kroki. Ostatni wpis to `R`.
+
+   **Podział na kroki.** Kroków ma być jak najmniej: każdy to ponowne wczytanie planu i kodu, nowy handoff i osobna weryfikacja. Osobny krok uzasadnia tylko:
+   - wynik, od którego zależy kształt dalszych prac (rozpoznanie, pomiar, prototyp),
+   - część, którą trzeba sprawdzić albo móc wycofać osobno (migracja danych, kontrakt publiczny, przełączenie na nową ścieżkę),
+   - rozmiar: całość nie zmieści się w jednej sesji, orientacyjnie ponad 30 zmienianych plików; przy jednakowej, mechanicznej zmianie więcej.
+
+   Podział według warstw, modułów albo „kod, potem testy” nie jest powodem. Wychodzi jeden krok → `Tryb: lekki`, inaczej `Tryb: pełny`.
+
+   **`Notatki:`** — krok 2 i dalsze nie dostają teraz handoffu, więc zapisz w ich wpisach wiedzę z analizy, której kolejne sesje nie będą miały: kotwice, wartości, pułapki i warunki dotyczące tylko tego kroku. Nie powtarzaj innych sekcji planu.
 
    Wychodzi więcej niż ok. 10 kroków realizacyjnych → zaproponuj osobne plany, po jednym na etap. Pierwszy doprowadź do końca procedury; kolejne zostaw jako plany `szkic` z Celami, ustaleniami z analizy i linkiem „Poprzedni plan” — dokończysz je wznowieniem po zamknięciu poprzedniego etapu.
 
    Artefakty z analizy (np. pomiary) zapisuj w `artifacts/` bez sufiksu.
 
-8. **Napisz handoffy** w katalogu planu wg `references/handoff-template.md`:
-   - `<slug>.STEP1.md` — kompletny, `Handoff: gotowy`, ze „Stanem repozytorium”,
-   - `<slug>.STEP2..N.md` — szkice (`Handoff: szkic`) z sekcjami, których szablon wymaga od szkicu. Zapisz tu wiedzę z analizy — kolejne sesje jej nie będą miały,
-   - w każdym stopka 1:1 z szablonu.
+8. **Napisz handoff kroku 1**: `<slug>.STEP1.md` w katalogu planu wg `references/handoff-template.md` (w `relay-contract`), kompletny, `Handoff: gotowy`, ze „Stanem repozytorium” i stopką 1:1. Handoff każdego następnego kroku napisze krok poprzedni, gdy pozna faktyczny stan kodu.
 
 9. **Skontroluj plan.**
    1. Uruchom „Kontrolę spójności” i popraw błędy.
    2. Uruchom agenta `relay-plan-reviewer`; prompt zawiera wyłącznie ścieżkę planu. Poczekaj na wynik i zapisz go bez zmian w `review/plan_check.md` (zastępuje poprzedni).
-   3. Popraw braki w planie i handoffach, a pod wynikiem w `plan_check.md` dopisz linię `Poprawione: K1, K2…`. Brak wymaga decyzji użytkownika → zapytaj.
+   3. Popraw braki w planie i handoffie, a pod wynikiem w `plan_check.md` dopisz linię `Poprawione: K1, K2…`. Brak wymaga decyzji użytkownika → zapytaj.
    4. Były blokujące → po poprawkach uruchom agenta drugi i ostatni raz. Blokujące, których nadal nie umiesz usunąć → pokaż użytkownikowi i zapytaj; do odpowiedzi nie przechodź dalej.
 
 10. **Otwórz plan do realizacji.** Plan ma scenariusze → pokaż je (numer, zachowanie, oczekiwany wynik, wykonawca z powodem) razem z linią `Aplikacja:` i zapytaj o zgodę; po poprawkach zapytaj ponownie. Zgodę zapisz w „Decyzje” (`scenariusze S1–S4 zatwierdzone`); bez niej plan zostaje `szkic`. Potem ustaw `Status planu: w toku` i uruchom „Kontrolę spójności” jeszcze raz. `git status --short -uall` ma wyglądać jak w punkcie 2 (poza katalogiem planu).
@@ -79,46 +91,12 @@ Dla zmian, które nie mieszczą się w jednym kontekście agenta. Jeśli repozyt
     - krok po kroku: `Nowa sesja: /relay-step docs/plans/<slug>/<slug>.STEP1.md`
     - całość z jednej sesji: `/relay-run docs/plans/<slug>/<slug>.md`
 
-## Wznowienie planowania
+## Tryb lekki
 
-Plan ma `Status planu: szkic`, więc żaden krok nie jest rozpoczęty.
+Jedna sesja planuje, realizuje i zleca review; recenzent i tak startuje ze świeżym kontekstem. Różnice w procedurze:
 
-1. Przeczytaj plan, istniejące handoffy, `artifacts/` i `review/plan_check.md`. Zapisanych ustaleń nie analizuj od nowa.
-2. Sprawdź stan repozytorium:
-   - bieżąca gałąź inna niż `Gałąź robocza` → zapytaj, na której planować,
-   - `git diff --name-only <Bazowy SHA> HEAD -- . ':!docs/plans'` zwraca pliki albo błąd → ustaw `Bazowy SHA` na bieżący HEAD, sprawdź ponownie kotwice w tych plikach, powtórz stan wyjściowy i odśwież „Stan repozytorium” w STEP1, jeśli już jest. Wyjątek: te commity to zmiany, które plan ma obejmować → baza zostaje,
-   - niezacommitowane zmiany, o których plan nie mówi → jak w punkcie 2 procedury.
-3. Kontynuuj procedurę od pierwszego punktu bez kompletnego wyniku:
-
-   | Czego brakuje | Punkt |
-   |---|---|
-   | linia `Stan wyjściowy:` albo `Aplikacja:` niewypełniona | 4 |
-   | linia `Do rozpoznania:` albo pola `<…>` w „Jak to działa teraz” lub „Problemy” | 5 |
-   | odpowiedź na pytanie, na które punkt 6 każe poczekać | 6 |
-   | pola `<…>` w pozostałych sekcjach planu | 7 |
-   | handoff wpisu z „Kolejność prac” albo jego wymagane sekcje | 8 |
-   | nic; jest `review/plan_check.md` → zacznij od braków spoza linii `Poprawione:` | 9 |
-   | zgoda na scenariusze w „Decyzje” | 10 |
-
-## Korekta planu w toku
-
-Wejście: plan i powód — z polecenia, z „Decyzje”, z pytania w „Przebieg” kroku, z `artifacts/run.md` albo z `review/plan_check.md`. Powód niejasny i nie ma niedokończonej korekty (punkt 1) → jedno pytanie.
-
-- `w toku` → punkty niżej.
-- `gotowy do review` → tak samo; dodany krok przywraca `w toku`.
-- `w review` → raport bieżącej rundy jest zapisany: kroki wstaw przed tym wpisem review, w nocie rundy wpisz `decyzje: D<n>`, wpis cofnij na `[ ]`, a plan na `w toku`. Raportu nie ma → najpierw dokończ rundę w `relay-review`.
-- `zakończony` → nowy plan z linkiem „Poprzedni plan”.
-
-1. **Przeczytaj** plan, noty i „Przebieg” kroków, których dotyczy powód, oraz handoffy otwartych kroków. W „Decyzje” jest korekta z listą zmienianych wpisów: plan albo handoffy jeszcze jej nie odzwierciedlają → dokończ ją od punktu 4; odzwierciedlają, ale ma `korekta: trwa` → od punktu 5. Sam wybór „korekta planu” bez takiej listy to dopiero powód.
-2. **Sprawdź stan** wg „Stan repozytorium” względem ostatniego gotowego handoffu i jego „Przebieg”. Rozjazd → zapytaj, zanim zapiszesz nowy stan w handoffie.
-3. **Przeanalizuj tylko dotknięty obszar** (zasady z punktu 5 procedury) i przedstaw propozycję: co zmienia się w Celach, warunkach, scenariuszach, zakresie i krokach (dodane, zmienione, anulowane, kolejność), dlaczego, jaka jest alternatywa i co z częściowymi zmianami kroku `[~]` — zostawić czy wycofać (pokaż listę plików). Decyzję użytkownika z listą zmienianych wpisów zapisz w „Decyzje” z dopiskiem `korekta: trwa` przed zmianą innych plików; decyzja, którą zastępuje, zostaje z dopiskiem `→ D<n>`. Poprawki, które wg „Decyzje i pytania” nie wymagają decyzji (np. kotwice i opisy z `review/plan_check.md`), wprowadź bez pytania.
-4. **Wprowadź zmiany.**
-   - Zamkniętych kroków, ich not i handoffów nie ruszaj; ich wynik poprawia nowy krok.
-   - Nowy krok → numer albo litera wg „Kolejność prac” i handoff-szkic. Zmiana kolejności → przestaw wpisy, numery zostają. Anulowany → wg „Pominięcie kroku”, plik handoffu zostaje.
-   - Krok `[~]`, który zostaje → popraw jego handoff poza „Stanem repozytorium”, a w „Przebieg” dopisz `korekta planu: D<n>` i co dalej z częściowymi zmianami. Inny krok ma być przed nim → cofnij go na `[ ]`.
-   - Wycofanie częściowych zmian wpisz z potwierdzoną listą plików jako pierwszy punkt „Kroki” najbliższego otwartego kroku (nie ma żadnego → dodaj krok), z zasadą „Wycofanie zmian” z kontraktu; korekta nie zmienia kodu.
-   - Dostosuj sekcje planu, których dotyczy decyzja, kolumnę „Krok” w „Problemy”, otwarte pytania, scenariusze (usunięty znika z planu, a jego numer zostaje w decyzji; nowy dostaje kolejny; plan bez linii `Aplikacja:` → punkt 4 procedury) oraz zakres i cele otwartych `P*`; `P*`, po którym nie ma już kroków, anuluj. `Bazowy SHA` i stan wyjściowy zostają.
-   - Handoff najbliższego otwartego kroku: wszystkie sekcje, bieżący „Stan repozytorium” (poza krokiem `[~]`), `gotowy`. Handoffy dalszych kroków zaktualizuj i ustaw na `szkic`.
-   - Nie ma już otwartych kroków realizacyjnych → `Status planu: gotowy do review`.
-5. **Skontroluj plan** jak w punkcie 9 procedury; statusu planu ta kontrola nie zmienia. Nie ma otwartych kroków realizacyjnych → wystarczy „Kontrola spójności”.
-6. **Zakończ** (także gdy użytkownik rezygnuje z korekty — wtedy najpierw dodaj wg punktu 4 kroki dla znalezisk „poprawić teraz” z ostatniego review): usuń z „Decyzje” dopiski `korekta: trwa`, potem podaj: co się zmieniło, decyzje, wynik kontroli, propozycja commita katalogu planu i polecenie startu: `/relay-run docs/plans/<slug>/<slug>.md` (jest przerwany przebieg w `artifacts/run.md`) albo `Nowa sesja: /relay-step docs/plans/<slug>/<slug>.STEP{N}.md`; gdy następny wpis to `P*` albo `R` — `/relay-review docs/plans/<slug>/<slug>.md`.
+- **Punkt 7:** `Tryb: lekki`, w „Kolejność prac” krok 1 i `R`, bez `P*`.
+- **Punkt 9:** tylko „Kontrola spójności”. `relay-plan-reviewer` sprawdza, czy obca sesja zacznie krok bez dodatkowej wiedzy, a tu zaczyna go ta sama.
+- **Punkty 10–11:** jednym pytaniem poproś o zgodę na scenariusze i o decyzję: realizować od razu w tej sesji (rekomendowane) czy później.
+  - Od razu → plan `w toku`, załaduj `relay-step` i zrealizuj krok 1 (jego punkt 2 pomiń: plan i handoff masz w kontekście), potem `relay-review` dla `R`. O commit zapytaj raz, na końcu review.
+  - Później → plan zacznie obca sesja: wykonaj punkt 9 w całości, potem 10 i 11.
