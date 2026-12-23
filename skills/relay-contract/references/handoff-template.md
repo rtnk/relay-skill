@@ -2,7 +2,7 @@
 
 Handoff powstaje dla najbliższego kroku, od razu jako `gotowy`, z wszystkimi sekcjami: „Warunki konieczne” z „Co musi zostać zachowane” planu, pliki, wartości i ustalenia z `Notatki:` wpisu kroku, potwierdzone w kodzie. Pisz tylko to, czego nie ma w planie: sesja kroku przeczyta oba pliki.
 
-Zastąp każde `<…>` treścią — pole zostawione dosłownie w handoffie `gotowy` to błąd w „Kontroli spójności”. Sekcji nie usuwaj — pustą oznacz „(brak)”. Komentarze `<!-- -->` zostają (to instrukcje dla sesji kroku). Stopkę kopiuj 1:1; pod nią nic nie dopisuj. Linki są względne — handoff leży w katalogu planu.
+Zastąp każde `<…>` treścią — pole zostawione dosłownie w handoffie `gotowy` to błąd w „Kontroli spójności”. Sekcji nie usuwaj — pustą oznacz „(brak)”; brakująca albo pusta (poza „Przebieg”) to też błąd. Komentarze `<!-- -->` zostają (to instrukcje dla sesji kroku). Stopkę kopiuj 1:1; pod nią nic nie dopisuj. Linki są względne — handoff leży w katalogu planu.
 
 ```markdown
 # Handoff: krok <nr> — <tytuł kroku>

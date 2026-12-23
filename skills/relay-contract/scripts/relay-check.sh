@@ -83,6 +83,50 @@ check_fields() {
   [ -z "$found" ] || err "$(basename "$1"): niewypełnione pola szablonu, linii: $found"
 }
 
+# Nagłówki „## …” z bloku ```markdown szablonu, po jednym w linii; z nagłówka z polem <…> sam początek.
+template_sections() {
+  strip_comments "$1" | awk '
+    /^```markdown/ { inside = 1; next }
+    /^```/ { inside = 0 }
+    inside && /^## / { sub(/[ \t]*(<.*)?$/, ""); print }'
+}
+
+# Zgłasza sekcje szablonu $2, których w pliku $1 nie ma albo są puste. Treścią nie są komentarze, linie ---,
+# podtytuły ani punkty bez tekstu; „(brak)” jest. „Przebieg” wypełnia dopiero sesja kroku, więc może być pusty.
+check_sections() {
+  local problem
+  while IFS= read -r problem; do
+    [ -z "$problem" ] || err "$(basename "$1"): $problem"
+  done < <({ template_sections "$2"; echo '=== plik ==='; strip_comments "$1"; } | awk '
+    !body && $0 == "=== plik ===" { body = 1; next }
+    !body { want[++n] = $0; next }
+    /^[ \t]*(```|~~~)/ { fenced = !fenced; next }
+    !fenced && /^##? / {
+      current = 0
+      for (i = 1; i <= n; i++) {
+        rest = substr($0, length(want[i]) + 1)
+        if (index($0, want[i]) == 1 && rest !~ /^[A-Za-z0-9]/) { current = i; found[i] = 1; break }
+      }
+      next
+    }
+    current {
+      line = $0
+      if (!fenced) {
+        if (line ~ /^#+ / || line ~ /^[ \t]*---+[ \t]*$/) next
+        sub(/^[ \t]*([-*+]|[0-9]+[.)])([ \t]+|$)/, "", line)
+        sub(/^\[[ xX]\]/, "", line)
+      }
+      if (line ~ /[^ \t]/) full[current] = 1
+    }
+    END {
+      for (i = 1; i <= n; i++) {
+        name = substr(want[i], 4)
+        if (!found[i]) print "brak sekcji „" name "”"
+        else if (!full[i] && name != "Przebieg") print "pusta sekcja „" name "” — uzupełnij albo wpisz „(brak)”"
+      }
+    }')
+}
+
 # Zgłasza względne linki do plików .md, których nie ma.
 check_links() {
   local target path
@@ -303,7 +347,10 @@ for f in "$dir"/*.STEP*.md; do
       if [ "$id" = "$first_open" ] && [ "$status" != szkic ]; then
         warn "$name: następny krok do realizacji ma „Handoff: szkic” — uzupełnia go sesja tego kroku"
       fi ;;
-    gotowy) check_fields "$f" "$refs/handoff-template.md" ;;
+    gotowy)
+      check_fields "$f" "$refs/handoff-template.md"
+      # Zamkniętych kroków się nie poprawia, więc sekcje mają znaczenie tylko w otwartych.
+      case "$open_steps " in *" $id "*) check_sections "$f" "$refs/handoff-template.md" ;; esac ;;
     '') err "$name: brak linii „Handoff: …”" ;;
     *) err "$name: niedozwolony status handoffu: $handoff" ;;
   esac
