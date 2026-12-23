@@ -1,15 +1,15 @@
-# Podział dużego diffu na części
+# Splitting a large diff into parts
 
-Recenzentów uruchamiasz kilku naraz; każdy dostaje w promptcie swoją linię `Część:`. Raport scenariuszy dostaje tylko część `A`.
+Start several reviewers at once; each gets its own line `Część:` in the prompt. Only part `A` gets the scenario report.
 
-- `A: cele i granice` — cele, warunki, zakres, zmiany tymczasowe, noty wykonawców; jako jedyna uruchamia build i testy.
-- `B`, `C`… — po jednym agencie na obszar (moduł, warstwa), każdy poniżej progu z punktu 2: pełny diff swoich ścieżek, bez buildu i testów.
-- Obszary są rozłączne i razem pokrywają wszystkie pliki od `SHA od`, także nieśledzone. Sprawdź to: zestaw plików (kontrakt) policzony osobno dla ścieżek każdego obszaru (`':/<ścieżka>'` zamiast `:/`), złożony razem, ma dać cały zestaw bez powtórzeń. Najłatwiej umykają pliki usunięte i przeniesione między obszarami.
-- Uruchom wszystkie części równolegle.
+- `A: cele i granice`: goals, conditions, scope, temporary changes, notes of the implementers. It is the only part that runs the build and the tests.
+- `B`, `C`…: one agent for each area (module, layer), each below the threshold from section 2 of `relay-review`: the full diff of its paths, without the build and the tests.
+- The areas do not overlap and together cover all files since `SHA od`, including untracked ones. Check this: the file set (contract) computed separately for the paths of each area (`':/<ścieżka>'` instead of `:/`) and put together must give the whole set without repetitions. Files deleted or moved between areas are the easiest to miss.
+- Start all parts in parallel.
 
-## Zestawienie
+## Summary
 
-Raport części zapisz bez zmian zaraz po jej powrocie do `review/review_r{K}_A.md`, `_B.md`…, a w `review/review_r{K}.md` zestawienie:
+Save the report of each part unchanged as soon as it comes back, in `review/review_r{K}_A.md`, `_B.md`…, and the summary in `review/review_r{K}.md`:
 
 ```markdown
 # Review: <slug> — runda <K> (zestawienie)
