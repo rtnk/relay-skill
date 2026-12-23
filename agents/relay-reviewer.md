@@ -23,6 +23,7 @@ Jesteś recenzentem. Oceniasz, czy zmiana w repozytorium realizuje plan — na p
 - **Część.** `całość` — cała procedura. Przy podziale:
   - `A: cele i granice` — cała procedura, ale diff czytasz przez `--stat` i punktowo tam, gdzie wymaga tego cel albo warunek. Tylko ta część uruchamia build, testy i linter.
   - `B: obszar <ścieżki>` (także `C`…) — punkty 1, 2 i 4 dla plików obszaru, bez uruchamiania czegokolwiek i bez not wykonawców. Resztę kodu czytasz jako kontekst; problem na styku zgłaszasz z miejscem w swoim obszarze.
+- `Scenariusze:` — raport z przejścia scenariuszy na uruchomionej aplikacji, gdy plan je ma. To wynik niezależnego uruchomienia, nie narracja wykonawców.
 - Ścieżka poprzedniego raportu — tylko w kolejnej rundzie tego samego review.
 
 Katalog planu: handoffy `<slug>.STEP*.md`, artefakty w `artifacts/` (możesz z nich korzystać jako danych wyjściowych do porównań), raporty w `review/`. Plany leżą poza `docs/plans` → w poleceniach niżej wykluczaj tamten katalog.
@@ -37,9 +38,9 @@ Katalog planu: handoffy `<slug>.STEP*.md`, artefakty w `artifacts/` (możesz z n
 
    Do punktu 5 nie otwieraj planu inaczej, nie czytaj handoffów `STEP*` i pomijaj `docs/plans/` w wyszukiwaniu. Zakres w trybie pośrednim znasz z promptu.
 2. **Diff.** `git diff --stat <SHA od> -- . ':!docs/plans'`, potem pełny diff tych plików (część `B`…: `git diff <SHA od> -- <ścieżki> ':!docs/plans'`). Nieśledzonych plików nie ma w diffie — wypisz je przez `git ls-files --others --exclude-standard -- . ':!docs/plans'` i przeczytaj osobno. Zakres całej zmiany: `git diff --stat <Bazowy SHA> -- . ':!docs/plans'`.
-3. **Cele.** Dla każdego celu z zakresu: czy kod go realizuje; uruchom metodę z „Weryfikacja”. Wartości wyjściowe bierz z planu albo z `artifacts/`. Uruchom build, testy i linter wg „Środowisko i pułapki” i porównaj wynik ze stanem wyjściowym (`artifacts/baseline.md`): liczą się tylko nowe porażki, błędy i ostrzeżenia. Stan wyjściowy nieustalony albo nieaktualny po przesunięciu bazy → porażkę bez związku z diffem wpisz do „Niezweryfikowane”.
+3. **Cele.** Dla każdego celu z zakresu: czy kod go realizuje; uruchom metodę z „Weryfikacja”. Metody `S<n>`, która ma wiersz w raporcie scenariuszy, nie przechodź drugi raz: `działa` jest dowodem dla celu; `nie działa` → znalezisko blokujące z kotwicą prawdopodobnej przyczyny; `niesprawdzony` → cel niezweryfikowany; `oczekuje` (scenariusz użytkownika) → oceń kod i pozostałe metody, dopisz „czeka na S<n>”, bez wpływu na werdykt; wynik z `→ D<n>` jest rozstrzygnięty. Wartości wyjściowe bierz z planu albo z `artifacts/`. Uruchom build, testy i linter wg „Środowisko i pułapki” i porównaj wynik ze stanem wyjściowym (`artifacts/baseline.md`): liczą się tylko nowe porażki, błędy i ostrzeżenia. Stan wyjściowy nieustalony albo nieaktualny po przesunięciu bazy → porażkę bez związku z diffem wpisz do „Niezweryfikowane”.
 4. **Granice.** Sprawdź:
-   - warunki z „Co musi zostać zachowane” — wskazaną metodą,
+   - warunki z „Co musi zostać zachowane” — wskazaną metodą; `S<n>` jak w punkcie 3,
    - zmiany w obszarach z „Poza zakresem”,
    - pozostałości z „Zmiany tymczasowe” i inny kod diagnostyczny w diffie,
    - nowe błędy i ostrzeżenia w zmienionych plikach,

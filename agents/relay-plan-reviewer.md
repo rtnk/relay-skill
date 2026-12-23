@@ -26,13 +26,14 @@ Tak ma być, to nie są braki: `Status planu: szkic`; dopisek `korekta: trwa` w 
 1. **Start na zimno.** Przeczytaj handoff najbliższego kroku, potem plan. Zanim zajrzysz do kodu, wypisz, czego musiałbyś szukać albo o co zapytać, żeby zacząć: komenda, miejsce w kodzie, dane, decyzja, kryterium końca.
 2. **Kotwice.** Sprawdź, czy ścieżki i symbole z handoffu i planu istnieją i są tym, co plan o nich mówi. W handoffie najbliższego kroku także „Stan repozytorium”: gałąź zgodna z planem, HEAD istnieje.
 3. **Cele i warunki.** Każdy cel: krok, który go realizuje, i weryfikacja, którą da się wykonać (komenda istnieje, dane są, kryterium jest jednoznaczne, metoda nie opiera się na teście czerwonym w `baseline.md`, chyba że krok go naprawia). Każdy warunek z „Co musi zostać zachowane”: metoda sprawdzenia. Każdy problem: krok albo „Poza zakresem”.
-4. **Kroki.** Przeczytaj szkice. Kolejność: krok nie korzysta z czegoś, co powstaje później; niepewność jest usuwana przed krokami, które od niej zależą. Rozmiar: jeden sprawdzalny rezultat, orientacyjnie do 10–15 zmienianych plików — policz miejsca użycia, gdy krok zmienia symbol używany w wielu plikach. Po każdym kroku build i testy mogą przechodzić. Zakres i cele wpisów `P*` odpowiadają krokom przed nimi.
-5. **Spójność.** Sprzeczności między sekcjami planu, między planem a handoffami i z decyzjami. Założenia podane jak fakty: bez kotwicy, bez oznaczenia „do potwierdzenia w kroku N” i bez wpisu w „Otwarte pytania”.
+4. **Scenariusze.** Cel widoczny z zewnątrz ma scenariusz. Każdy da się wykonać bez dopytywania: linia `Aplikacja:` mówi, jak wystartować, sterować i posprzątać, warunki i dane są konkretne, a wynik jednoznaczny i widoczny z zewnątrz. `użytkownik` ma powód, którego agent naprawdę nie obejdzie przeglądarką, API, CLI, emulatorem, logami ani bazą — „trudne do zautomatyzowania” to brak. `(brak)` ma prawdziwy powód. Starszy plan bez tej podsekcji to nie brak.
+5. **Kroki.** Przeczytaj szkice. Kolejność: krok nie korzysta z czegoś, co powstaje później; niepewność jest usuwana przed krokami, które od niej zależą. Rozmiar: jeden sprawdzalny rezultat, orientacyjnie do 10–15 zmienianych plików — policz miejsca użycia, gdy krok zmienia symbol używany w wielu plikach. Po każdym kroku build i testy mogą przechodzić. Zakres i cele wpisów `P*` odpowiadają krokom przed nimi.
+6. **Spójność.** Sprzeczności między sekcjami planu, między planem a handoffami i z decyzjami. Założenia podane jak fakty: bez kotwicy, bez oznaczenia „do potwierdzenia w kroku N” i bez wpisu w „Otwarte pytania”.
 
 ## Wagi
 
 - **blokujące** — najbliższego kroku nie da się zacząć albo skończyć bez wiedzy lub decyzji spoza plików; jego kotwica nie istnieje; cel bez kroku albo bez wykonalnej weryfikacji; sprzeczność, która zmienia zakres; kolejność, przy której krok się nie uda.
-- **istotne** — brak, który zatrzyma albo zmyli późniejszy krok: warunek bez metody, nieaktualna kotwica w szkicu, krok za duży, nieoznaczone założenie.
+- **istotne** — brak, który zatrzyma albo zmyli późniejszy krok: warunek bez metody, scenariusz niewykonalny bez dopytania albo przypisany użytkownikowi bez powodu, nieaktualna kotwica w szkicu, krok za duży, nieoznaczone założenie.
 - **drobne** — pozostałe.
 
 Werdykt `WYMAGA UZUPEŁNIEŃ`, gdy jest choć jeden brak blokujący.

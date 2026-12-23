@@ -47,6 +47,8 @@ field() {
   sed -n "s/^$1:[[:space:]]*//p" | sed -n '1s/[[:space:]]*$//p'
 }
 
+trim() { printf '%s' "$1" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//'; }
+
 # Pola <…> z bloku ```markdown szablonu, po jednym w linii.
 template_fields() {
   strip_comments "$1" | awk '
@@ -188,6 +190,77 @@ esac
 if [ "$status" = 'zakończony' ] && ! strip_comments "$plan" | grep '^## Podsumowanie' > /dev/null; then
   err "$slug.md: status „zakończony” bez sekcji „## Podsumowanie”"
 fi
+
+# --- Scenariusze ---
+
+# Wiersze „ID|treść nagłówka” z podsekcji „### Scenariusze”; plan bez niej (starszy) nie jest sprawdzany.
+plan_text=$(strip_comments "$plan" | strip_fences)
+if [ "$status" != szkic ] && printf '%s\n' "$plan_text" | grep '^### Scenariusze' > /dev/null; then
+  scenarios=$(printf '%s\n' "$plan_text" | awk '
+    /^##+ / { inside = ($0 ~ /^### Scenariusze/) }
+    inside && /^\*\*S[0-9]+/ { id = $0; sub(/^\*\*/, "", id); sub(/[^S0-9].*$/, "", id); print id "|" $0 }')
+  # Odwołania: kolumna z metodą w obu tabelach i pole „scenariusze:” wpisów P*.
+  used=" $(printf '%s\n' "$plan_text" | awk '
+    /^##+ / { methods = ($0 ~ /^## (Weryfikacja|Co musi zostać zachowane)/) }
+    methods && /^\|/ { split($0, cell, "|"); line = cell[3] }
+    /^P[0-9]+\..*scenariusze:/ { line = $0; sub(/^.*scenariusze:/, "", line) }
+    { while (match(line, /(^|[^A-Za-z0-9_`-])S[0-9]+/)) {
+        id = substr(line, RSTART, RLENGTH); sub(/^[^S]*/, "", id); print id
+        line = substr(line, RSTART + RLENGTH) }
+      line = "" }' | sort -u | tr '\n' ' ')"
+  last=$(for f in "$dir"/review/scenarios_r*.md; do
+    n=${f##*_r}; printf '%s %s\n' "${n%.md}" "$f"; done | sort -n | sed -n '$s/^[^ ]* //p')
+  [ -n "$scenarios" ] || printf '%s\n' "$plan_text" | awk '
+    /^##+ / { inside = ($0 ~ /^### Scenariusze/); next } inside && /^\(brak\).*[a-zA-Z]/ { ok = 1 } END { exit !ok }' ||
+    err "$slug.md: „Scenariusze” bez scenariuszy i bez „(brak) — powód”"
+  defined=' '
+  while IFS='|' read -r id head; do
+    [ -n "$id" ] || continue
+    case $defined in *" $id "*) err "$slug.md: scenariusz $id zdefiniowany więcej niż raz" ;; esac
+    defined="$defined$id "
+    case $head in
+      "**$id · agent**"* | "**$id · użytkownik (powód: "?*')**'*) ;;
+      *) err "$slug.md: $id: wykonawca to „agent” albo „użytkownik (powód: …)”" ;;
+    esac
+    case $used in
+      *" $id "*) ;;
+      *) warn "$slug.md: $id nie jest metodą żadnego celu ani warunku" ;;
+    esac
+    if [ "$status" = 'zakończony' ]; then
+      result=$([ -f "$last" ] && sed -n "s/^| *$id *| *\\([^|]*\\)|.*/\\1/p" "$last" | sed 's/ *$//')
+      case $result in
+        'działa' | *'→ D'[0-9]*) ;;
+        *) err "$slug.md: plan zakończony, a $id ma wynik: ${result:-brak}" ;;
+      esac
+    fi
+  done <<< "$scenarios"
+  for id in $used; do
+    case $defined in *" $id "*) ;; *) warn "$slug.md: odwołanie do $id, którego nie ma w „Scenariusze”" ;; esac
+  done
+fi
+
+for f in "$dir"/review/scenarios_r*.md; do
+  [ -f "$f" ] || continue
+  name=$(basename "$f")
+  while IFS='|' read -r _ id result _ proof _; do
+    id=$(trim "$id"); result=$(trim "$result"); proof=$(trim "$proof")
+    case $result in
+      'działa' | 'nie działa' | 'niesprawdzony' | 'oczekuje' | 'nie działa → D'[0-9]* | 'niesprawdzony → D'[0-9]*) ;;
+      *) err "$name: $id ma niedozwolony wynik: $result" ;;
+    esac
+    case $result:$proof in
+      'działa:' | 'działa:—' | 'działa:-' | 'działa:brak') err "$name: $id ma „działa” bez dowodu" ;;
+    esac
+    # Zrzuty zostają lokalnie, więc w innym klonie ich nie ma; dowód tekstowy musi być.
+    while IFS= read -r link; do
+      [ -n "$link" ] && [ ! -e "$dir/review/$link" ] || continue
+      case $link in
+        *.txt | *.md) err "$name: $id: brak pliku dowodu $link" ;;
+        *) warn "$name: $id: brak pliku dowodu $link (zrzuty nie trafiają do commita)" ;;
+      esac
+    done < <(printf '%s\n' "$proof" | grep -o '](\([^)]*\))' | sed 's/^](//; s/)$//')
+  done < <(sed 's/\\|/ /g' "$f" | grep '^| *S[0-9][0-9]* *|')
+done
 
 # --- Handoffy ---
 
