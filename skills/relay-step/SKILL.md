@@ -36,7 +36,7 @@ W tej kolejności, zanim zmienisz cokolwiek w kodzie:
 2. **Handoff.** STEP1 jest szkicem → zatrzymaj się i odeślij do `relay-plan`. Wykonaj „Uzupełnienie handoffu” (niżej) zamiast punktu 3, gdy:
    - handoff innego kroku to `szkic`, albo
    - jest `gotowy`, ale nieaktualny: między krokiem K z jego nagłówka „Stan po kroku K” a tym krokiem jest zamknięty krok z gotowym handoffem (np. `3b` wykonano, `3c` pominięto, a tu stoi „Stan po kroku 3”).
-3. **Rozjazd** — porównaj „Stan repozytorium” handoffu z bieżącym i odczytaj kotwice z „Pliki i symbole”. Pliki z gałęzi docelowej nie są rozjazdem także wtedy, gdy bazę przesunięto wcześniej, ale po zapisaniu handoffu (`wcześniej <stary>` w nagłówku planu). Rozjazd → opisz go i zapytaj; zaakceptowane różnice zapisz w „Przebieg”.
+3. **Rozjazd** — porównaj „Stan repozytorium” handoffu z bieżącym i odczytaj kotwice z „Pliki i symbole”. Rozjazd → opisz go i zapytaj; zaakceptowane różnice zapisz w „Przebieg”.
 4. **Wznowienie** — krok ma `[~]` albo opis prac w „Przebieg”: ustal z `git status --short -uall` i `git diff <HEAD z handoffu>`, co z „Przebiegu” faktycznie jest w kodzie, i kontynuuj od pierwszej niezrobionej rzeczy. „Przebieg” ma już `Pliki kroku:` → krok był zamykany: nie realizuj go od nowa. Zrób tylko to, czego żądają późniejsze wpisy (niezgodność z kontroli, decyzja), potem przejdź punkty 5–6 od początku: istniejące zapisy popraw zamiast dublować, brakujące dokończ.
 5. **Otwarte pytania** planu bez dopisku `→ D…`, które dotyczą kroku → „Decyzje i pytania”; zadaj je jednym zestawem.
 
@@ -48,12 +48,12 @@ W tej kolejności, zanim zmienisz cokolwiek w kodzie:
 
 ## 4. Realizuj tylko zakres kroku
 
-- Oznacz krok w planie: `[~] w toku <date +%F>`.
+- Oznacz krok w planie `[~]`, a po jego tytule wpisz `W toku <date +%F>.`
 - Linia `Stan wyjściowy:` w planie mówi „nieustalony” → przed pierwszą zmianą w kodzie uruchom build, testy i linter, zapisz `artifacts/baseline.md` i popraw tę linię (z linkiem do pliku).
 - Rzeczy z „Poza zakresem” — nie ruszać. Refaktoryzacje „przy okazji” — nie.
 - Po każdej istotnej zmianie dopisz wpis do „Przebieg”: co, gdzie (kotwica), odchylenie od planu, problem i obejście. To pamięć kroku — przetrwa kompaktowanie kontekstu i przerwanie sesji.
 - **Bramka:** zmiana zachowania, kontraktu publicznego albo istniejących testów (modyfikacja lub usunięcie asercji czy przypadków) → najpierw decyzja użytkownika i wpis w „Decyzje”. Dodanie nowych testów nie wymaga zgody.
-- **Korekta planu:** trzeba zmienić Cele, granice, istniejącą decyzję albo dodać, usunąć, przestawić lub zmienić cel kolejnych kroków → zapytaj przed zamknięciem kroku, z opcją „korekta planu”. Wybrana → zapisz to w „Decyzje”, zamknij krok, jeśli jego zakres jest zrobiony (inaczej zostaw `[~]` ze stanem pracy w „Przebieg”), i zakończ poleceniem `Nowa sesja: /relay-plan korekta docs/plans/<slug>/<slug>.md — <powód>`.
+- **Korekta planu:** trzeba zmienić Cele, granice, istniejącą decyzję albo dodać, usunąć, przestawić lub zmienić cel kolejnych kroków → zapytaj przed zamknięciem kroku, z opcją „korekta planu”. Wybrana → zapisz to w „Decyzje” z `korekta: trwa`, zamknij krok, jeśli jego zakres jest zrobiony (inaczej zostaw `[~]` ze stanem pracy w „Przebieg”), zaproponuj commit jak w punkcie 7 (krok został `[~]` → tylko katalog planu, bez wpisywania `Pliki kroku:`) i zakończ poleceniem `Nowa sesja: /relay-plan korekta docs/plans/<slug>/<slug>.md — <powód>`.
 - Kod dodany tylko na czas prac (diagnostyka, flagi, stuby) → wpis w „Zmiany tymczasowe” planu.
 - **Krok za duży na jedną sesję** albo do podziału wg „Decyzje”: zatrzymaj się w spójnym stanie (kryterium ukończenia spełnione), zawęź wpis kroku w planie do zrobionej części i napisz w „Przebieg”, co przechodzi dalej. Resztę wstaw bezpośrednio po nim jako krok z tym samym numerem i pierwszą wolną literą (z `3` → `3b`; z `3b` → `3c`, a gdy `3c` jest zajęte → `3d`) z własnym handoffem (`<slug>.STEP3b.md`). Potem zamknij krok wg punktów 5–6 — następnym krokiem jest ten nowy.
 
@@ -89,7 +89,7 @@ Krótko dla użytkownika: co zrobiono, wyniki weryfikacji, odchylenia, `Pliki sp
 Nie masz kontaktu z użytkownikiem. Orkiestrator przekaże mu twoje pytania, zapisze odpowiedzi w planie i uruchomi świeżą sesję tego samego kroku. Zawsze kończysz blokiem „Wynik kroku” z kontraktu; pierwsza pasująca reguła:
 
 - **Krok z promptu jest już `[x]`** (poprzednia sesja nie oddała wyniku) → nic nie zmieniaj; odtwórz „Wynik kroku” z noty i „Przebiegu”.
-- **Krok nie może się zacząć** — plan albo STEP1 to `szkic`, krok jest `[-]`, wcześniejszy krok jest otwarty → `BLOKADA`; niczego nie zapisuj i nie oznaczaj kroku `[~]`.
+- **Krok nie może się zacząć** — plan albo STEP1 to `szkic`, w „Decyzje” jest `korekta: trwa`, krok jest `[-]`, wcześniejszy krok jest otwarty → `BLOKADA`; niczego nie zapisuj i nie oznaczaj kroku `[~]`.
 - **Przed krokiem jest otwarty `P*` albo następny wpis to `R`** → `REVIEW`; nie ładuj `relay-review`.
 - **Rozjazd**, także przy uzupełnianiu handoffu → zawsze `BLOKADA`, nawet gdy widzisz rozsądne opcje.
 - **Potrzebne działanie użytkownika** — weryfikacja ręczna, urządzenie, dostęp, czerwony build albo testy bez rozwiązania w zakresie kroku → `BLOKADA`.

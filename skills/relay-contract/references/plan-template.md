@@ -24,6 +24,7 @@ Poprzedni plan: <link względny do planu | brak>
 
 ## Jak to działa teraz
 
+<!-- Stan z chwili planowania; kroki tej sekcji nie aktualizują. -->
 <Mechanizm z kotwicami `ścieżka` → `Symbol`: ścieżki wywołań, zależności, kto czego używa i kiedy.>
 
 ## Problemy
@@ -47,11 +48,11 @@ Poprzedni plan: <link względny do planu | brak>
 ## Otwarte pytania
 
 <!-- Po odpowiedzi: wpis w „Decyzje”, a na końcu pytania dopisek „→ D{n}”. Pytania nie usuwaj. -->
-- **Q1:** <pytanie> — założenie do czasu odpowiedzi: <…>; wpływa na kroki: <…>.
+- **Q1:** <pytanie> — opcje ze skutkami: <A (rekomendowana), B>; założenie do czasu odpowiedzi: <…>; wpływa na kroki: <…>.
 
 ## Weryfikacja
 
-<Jak sprawdzamy cele — tej samej metody używają kroki i review.>
+<Jak sprawdzamy cele — tej samej metody używają kroki i review. Metodę, która nie mieści się w komórce, opisz pod tabelą jako blok S1, S2… i odwołaj się do niej.>
 
 | Cel | Metoda (komenda, scenariusz, dane, warunki) | Wartość wyjściowa | Oczekiwana |
 |---|---|---|---|
@@ -85,10 +86,11 @@ R. [ ] **Review i podsumowanie.**
 
 P{n}. [ ] **Review pośredni po kroku {N}.** Zakres: kroki {M}–{N}; cele: {numery}.
 
+Wpis w trakcie kroku: `[~]`, a po tytule „W toku {data}.”
 Wpis po wykonaniu kroku:
 
 {N}. [x] **{tytuł}.** Wykonany {data}, handoff: [`STEP{N}`]({slug}.STEP{N}.md).
-   Zmiany: … Odchylenia: … Decyzje: D… Artefakty: `artifacts/*_step{N}.*` -->
+   Zmiany: … Odchylenia: … Skorygowane wartości: … Decyzje: D… Artefakty: `artifacts/*_step{N}.*` -->
 
 <!-- Sekcję „## Podsumowanie” dopisuje skill relay-review po zakończonym review. -->
 ```

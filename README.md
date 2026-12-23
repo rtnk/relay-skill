@@ -15,7 +15,7 @@ Sztafeta świeżych agentów Claude Code dla zmian, które nie mieszczą się w 
 | agent `relay-runner` | realizuje jeden krok w subagencie; zamiast pytać zwraca pytania orkiestratorowi |
 | agent `relay-reviewer` | niezależny recenzent: najpierw plan i diff, potem noty wykonawców |
 
-Obaj recenzenci tylko czytają — nie zmieniają plików.
+Obaj recenzenci nie zmieniają plików w repozytorium.
 
 ## Instalacja
 
@@ -68,7 +68,7 @@ docs/plans/<slug>/
 - Zmiana zachowania, kontraktu publicznego, istniejących testów, celów albo zakresu — tylko po Twojej decyzji.
 - Weryfikacja uruchomieniem, nie deklaracją. Kryterium: build przechodzi i nie ma nowych porażek, błędów ani ostrzeżeń względem stanu wyjściowego.
 - Review ocenia diff niezależnie od narracji wykonawców.
-- Commit tylko za Twoją zgodą: w wariancie A politykę wybierasz na starcie, w B odpowiadasz po każdym kroku. Commit obejmuje tylko pliki kroku i planu, a na gałąź docelową trafia tylko po wyraźnej zgodzie.
+- Commit tylko za Twoją zgodą: w wariancie A politykę wybierasz na starcie, w B odpowiadasz po planowaniu, każdym kroku i review. Commit obejmuje tylko pliki kroku i planu, a na gałąź docelową trafia tylko po wyraźnej zgodzie.
 - Orkiestrator nie czyta i nie zmienia kodu; pilnuje statusów, buildu i testów, a gdy krok kręci się w kółko, pyta o kierunek.
 
 ## Wymagania

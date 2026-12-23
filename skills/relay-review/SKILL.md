@@ -19,7 +19,8 @@ Przeczytaj nagłówek planu i „Kolejność prac”. Pierwszy pasujący przypad
 
 - `Status planu: szkic` → zatrzymaj się i odeślij do `relay-plan`.
 - `Status planu: zakończony` → powiedz to, wskaż „Podsumowanie” i zakończ.
-- Żaden krok realizacyjny nie jest `[~]` ani `[x]` → „Review planu przed startem”.
+- W „Decyzje” jest `korekta: trwa` → zatrzymaj się wg „Kolejność prac” kontraktu.
+- Żaden krok realizacyjny nie jest `[~]`, `[x]` ani `[-]` → „Review planu przed startem”.
 - `[~]` ma wpis `P*` albo `R` → „Wznowienie”.
 - `[~]` ma krok realizacyjny → review dopiero po jego zamknięciu; podaj polecenie `/relay-step` dla tego kroku i zakończ.
 - Pierwszy `[ ]` to `P*` albo `R` → runda dla tego wpisu, punkt 2.
@@ -71,7 +72,7 @@ Agent nie zwrócił raportu w swoim formacie (awaria, limit) → uruchom go raz 
    # Review: <slug> — runda <K> (zestawienie)
 
    Werdykt: <najgorszy z części>
-   Zakres: `git diff <SHA od>` — <liczba> plików; HEAD: `<sha z części>`
+   Zakres: `git diff <SHA od>` — <liczba> plików bez katalogu planów; HEAD: `<sha z części>`
 
    | Część | Zakres | Werdykt |
    |---|---|---|
@@ -99,7 +100,7 @@ Pokaż werdykt i zadaj jednym zestawem numerowane pytania, każde z ID znalezisk
 
 To samo znalezisko z kilku części → jedno pytanie z wszystkimi ID. Nie ma o czym decydować → pomiń pytania, `decyzje: brak`.
 
-Naprawa wymaga zmiany Celów, granic albo istniejącej decyzji → dodaj opcję „korekta planu”. Wybrana → po zapisaniu decyzji wpis review `[ ]`, `Status planu: w toku` i polecenie `Nowa sesja: /relay-plan korekta docs/plans/<slug>/<slug>.md — <powód>`.
+Naprawa wymaga zmiany Celów, granic albo istniejącej decyzji → dodaj opcję „korekta planu”. Wybrana → zapisz decyzje (korekta z dopiskiem `korekta: trwa`), wpis review `[ ]`, `Status planu: w toku` i podaj polecenie `Nowa sesja: /relay-plan korekta docs/plans/<slug>/<slug>.md — <powód>`; punkt 6 pomiń, a pozostałe znaleziska „poprawić teraz” wymień z ID w `<powód>`, żeby korekta dodała dla nich kroki.
 
 Odpowiedzi zapisz w jednym zapisie planu: wpisy w „Decyzje” (ID, jednozdaniowy opis znaleziska, decyzja, link do raportu — po tym następny recenzent pozna, co już rozstrzygnięto) oraz `decyzje: D…` w nocie rundy. Odłożone do kroku N dopisz do jego opisu i handoffu.
 
@@ -144,9 +145,11 @@ Uruchom „Kontrolę spójności”. Podaj werdykt, link do raportu (i podsumowa
 
 Wpis review ma `[~]`; `K` bierz z jego ostatniej noty. Bieżąca gałąź inna niż `Gałąź robocza` → zapytaj. Potem:
 
-- **Nie ma `review/review_r{K}.md`** → powtórz rundę z tym samym `K` od punktu 2. Przy podziale zleć tylko części z noty bez pliku `review_r{K}_*.md`; wszystkie są → samo zestawienie. Od zapisania części zmienił się kod (HEAD z ich pola „Zakres”, pliki spoza obszarów z noty) albo baza → cała runda od nowa.
-- **Raport jest, a nota ma `trwa` albo `decyzje: oczekują`** → uzupełnij notę i przejdź od razu do bramki (punkt 5). Kod zmienił się od raportu (HEAD z pola „Zakres”, `git status --short -uall`) → powiedz o tym w bramce i zamiast zamknięcia wpisu zaproponuj kolejną rundę (wpis `[ ]`, punkt 2).
+- **Nie ma `review/review_r{K}.md`** → powtórz rundę z tym samym `K` od punktu 2. Przy podziale zleć tylko części z noty bez pliku `review_r{K}_*.md`; wszystkie są → samo zestawienie. Od zapisania części zmienił się kod (niżej) albo baza → cała runda od nowa.
+- **Raport jest, a nota ma `trwa` albo `decyzje: oczekują`** → uzupełnij notę i przejdź od razu do bramki (punkt 5). Kod zmienił się od raportu (niżej) → powiedz o tym w bramce i zamiast zamknięcia wpisu zaproponuj kolejną rundę (wpis `[ ]`, punkt 2).
 - **Decyzje są zapisane** → dokończ punkt 6 (brakujące handoffy i wpisy) albo 7.
+
+Kod się zmienił, gdy `git diff --name-only <HEAD z pola „Zakres”> HEAD -- . ':!docs/plans'` coś zwraca albo są niezacommitowane pliki, których nie ma w `Pliki kroku:` ani `Pliki spoza kroku:` zamkniętych kroków, ani wśród zaakceptowanych. Commit samego katalogu planu niczego nie zmienia. Diff zwraca tylko pliki z `Pliki kroku:` → sprawdź w `artifacts/run.md` albo zapytaj, czy to commit zmian, które istniały już w chwili review; tak → kod się nie zmienił.
 
 ## Review planu przed startem
 
@@ -155,6 +158,6 @@ Gdy żaden krok nie ruszył, review dotyczy samego planu. Zleć go agentowi `rel
 ## Wywołanie z relay-run
 
 - Dotyczy wpisów `P*` i `R`. Bramka z punktu 5 zostaje — orkiestrator zadaje ją użytkownikowi.
-- Punkt 8: zamiast polecenia startu wróć do pętli orkiestratora — kroki poprawek i kolejne kroki realizuje `relay-runner`, a wpis review z `[ ]` wraca jako kolejna runda.
+- Punkt 8: zamiast polecenia startu wróć do pętli orkiestratora (przy korekcie planu — do jej kroku 5) — kroki poprawek i kolejne kroki realizuje `relay-runner`, a wpis review z `[ ]` wraca jako kolejna runda.
 - Commit wg polityki ustalonej na starcie `relay-run`, bez osobnego pytania (chyba że polityka to „pytaj”). Po review obejmuje tylko katalog planu; po zamknięciu `R` robi go dopiero `relay-run` w swoim „Zakończeniu”.
 - Wynik rundy (wpis, runda, werdykt, decyzje) dopisz do `artifacts/run.md`.

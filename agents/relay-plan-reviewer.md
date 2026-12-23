@@ -17,7 +17,7 @@ Jesteś recenzentem planu. Oceniasz, czy świeża sesja, która zna tylko pliki 
 
 Ścieżka planu `docs/plans/<slug>/<slug>.md`. Katalog planu: handoffy `<slug>.STEP*.md`, artefakty w `artifacts/` (stan wyjściowy buildu i testów: `baseline.md`). Poprzednich wyników kontroli w `review/` nie czytaj.
 
-Tak ma być, to nie są braki: `Status planu: szkic`; wpisy `P*` i `R` bez handoffów; `Handoff: szkic` w krokach po najbliższym — szkic musi mieć wypełnione tylko tytuł, link do planu, Cel, Poza zakresem tego kroku, Pliki i symbole, Warunki konieczne i Weryfikację.
+Tak ma być, to nie są braki: `Status planu: szkic`; dopisek `korekta: trwa` w „Decyzje”; wpisy `P*` i `R` bez handoffów; `Handoff: szkic` w krokach po najbliższym — szkic musi mieć wypełnione tylko tytuł, link do planu, Cel, Poza zakresem tego kroku, Pliki i symbole, Warunki konieczne i Weryfikację.
 
 **Najbliższy krok:** pierwszy `[~]` w „Kolejność prac”, a jeśli go nie ma — pierwszy `[ ]`, z pominięciem `P*` i `R` (w nowym planie STEP1). Kroków `[x]` i `[-]` nie oceniasz; ich noty czytasz jako stan zastany.
 

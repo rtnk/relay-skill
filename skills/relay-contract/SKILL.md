@@ -18,7 +18,7 @@ description: Wspólny kontrakt rodziny relay (sztafeta świeżych agentów) dla 
 ## Kolejność prac
 
 - Kroki realizacyjne: `N.`; wstawiony między istniejące i reszta z podziału — ten sam numer, pierwsza wolna litera (z `3` → `3b`, z `3b` → `3c`). Niczego nie przenumerowuj. Review pośredni: `P1.`, `P2.`…, końcowy: `R.` — bez handoffów.
-- **Następny wpis:** pierwszy `[~]`, a jeśli go nie ma — pierwszy `[ ]`. `P*` i `R` wykonuje `relay-review`.
+- **Następny wpis:** pierwszy `[~]`, a jeśli go nie ma — pierwszy `[ ]`. `P*` i `R` wykonuje `relay-review`. W „Decyzje” jest wpis z `korekta: trwa` → niczego nie realizuj ani nie recenzuj; podaj `/relay-plan korekta docs/plans/<slug>/<slug>.md` (tryb subagenta: `BLOKADA`).
 - **Wpis review:** `[ ]` → `[~]` (runda trwa albo czeka na decyzje) → `[x]`; po decyzji o poprawkach, korekcie albo kolejnej rundzie wraca do `[ ]`. `P*`, po którym nie ma już kroków → `[-]`. Kroki poprawek wstaw bezpośrednio przed nim: przed `P*` z literą, przed `R` z kolejnym numerem. Po nich ten sam wpis idzie jako kolejna runda.
 - **Nota review**, osobna linia na rundę: na starcie `Runda K: trwa` (przy podziale `Runda K: trwa; części: A, B: <ścieżki>…`), po zapisaniu raportu `Runda K: [raport](review/review_r{K}.md), werdykt: …, decyzje: oczekują | D7–D9 | brak`. `K` jest wspólne dla całego planu: najwyższy numer z `review/review_r*.md` + 1. Zamykany `P*` dostaje też `HEAD po review:` — SHA z pola „Zakres” raportu, `brak — niezacommitowane zmiany` (pliki poza katalogiem planów) albo `brak — obszar bez review`.
 
@@ -26,20 +26,23 @@ description: Wspólny kontrakt rodziny relay (sztafeta świeżych agentów) dla 
 
 `[x]` jest ostatnim zapisem kroku. Kolejność:
 
-1. Weryfikacja; wyniki i `Pliki kroku:` w „Przebieg”.
-2. Plan: Decyzje, Środowisko i pułapki, Zmiany tymczasowe, Otwarte pytania, opisy kolejnych kroków.
+1. Weryfikacja: odhacz wykonane pozycje w handoffie; wyniki i `Pliki kroku:` w „Przebieg”.
+2. Plan: Decyzje, Środowisko i pułapki, Zmiany tymczasowe, Otwarte pytania (także nowe), opisy kolejnych kroków; po odchyleniu także „Proponowane zmiany”.
 3. Handoff następnego kroku realizacyjnego: uzupełnij wszystkie sekcje szablonu i ustaw `gotowy`, a już `gotowy` zaktualizuj — także gdy przed nim stoi `P*`.
 4. „Kontrola spójności”.
-5. W jednym zapisie: `[x]` z notą, a gdy nie ma dalszych kroków realizacyjnych — także `Status planu: gotowy do review`.
+5. W jednym zapisie: `[x]` z notą, a gdy nie ma dalszych kroków realizacyjnych — także `Status planu: gotowy do review`. Potem jeszcze raz „Kontrola spójności”: dopiero teraz wykryje nieuzupełniony handoff następnego kroku.
 
 **Pominięcie kroku** (`[-]` z powodem): użytkownik decyduje, co z jego częściowymi zmianami — zostawić czy wycofać; zapisz to w „Decyzje”, a pozostawione pliki w jego „Przebieg” jako `Pliki kroku:`. Był to ostatni krok realizacyjny → ustaw `Status planu: gotowy do review`.
+
+**Wycofanie zmian** — tylko po potwierdzeniu listy plików przez użytkownika i tylko w plikach bez innych niezacommitowanych zmian (wcześniejszych kroków, użytkownika). Plik ma takie zmiany → żadnego `git restore` ani `git checkout`: wycofuje użytkownik, a ty czekasz na potwierdzenie (tryb subagenta: `BLOKADA`).
 
 ## Stan repozytorium
 
 **Zestaw plików** — wynik jest ten sam przed commitem i po nim:
 
 ```bash
-{ git diff --name-only --no-renames <SHA> -- . ':!docs/plans'; git ls-files --others --exclude-standard -- . ':!docs/plans'; } | sort -u
+{ git -c core.quotePath=false diff --name-only --no-renames <SHA> -- . ':!docs/plans'
+  git -c core.quotePath=false ls-files --others --exclude-standard -- . ':!docs/plans'; } | sort -u
 ```
 
 Plany leżą gdzie indziej niż w `docs/plans` → wyklucz tamten katalog, także w diffach review. Stan drzewa: `git status --short -uall`.
@@ -51,13 +54,13 @@ Handoff zapisuje stan w chwili oddania: gałąź, HEAD, datę i `Zmienione od HE
 - bieżąca gałąź inna niż `Gałąź robocza` w nagłówku planu,
 - zestaw plików od HEAD z handoffu różny od zapisanej listy,
 - HEAD z handoffu nie istnieje,
-- kotwica z „Pliki i symbole” nie istnieje i nie da się jej jednoznacznie odnaleźć.
+- kotwica z „Pliki i symbole” bez dopisku „do utworzenia” nie istnieje i nie da się jej jednoznacznie odnaleźć.
 
-Nie są rozjazdem: nowy commit z tymi samymi plikami; przy wznowieniu kroku — pliki opisane w jego „Przebieg” albo „Pliki i symbole”; różnice zaakceptowane przez użytkownika i zapisane w „Przebieg” tego kroku; po przesunięciu bazy pliki z `git diff --name-only <stary SHA> <nowy SHA>` (sprawdź wtedy kotwice kroku jeszcze raz). Rozjazd → opisz go i zapytaj; tryb subagenta: zawsze `BLOKADA`. Starszy plan bez tych pól → porównaj gałąź z handoffem, a pliki z `Niezacommitowane:`.
+Nie są rozjazdem: nowy commit z tymi samymi plikami; przy wznowieniu kroku — pliki opisane w jego „Przebieg” albo „Pliki i symbole”; różnice zaakceptowane przez użytkownika i zapisane w „Przebieg” tego kroku; po wciągnięciu gałęzi docelowej (gdy robocza jest inna) pliki z niej: `git -c core.quotePath=false diff --name-only --no-renames $(git merge-base <HEAD z handoffu> <docelowa>) $(git merge-base HEAD <docelowa>)` — sprawdź wtedy kotwice kroku jeszcze raz. Rozjazd → opisz go i zapytaj; tryb subagenta: zawsze `BLOKADA`. Starszy plan bez tych pól → porównaj gałąź z handoffem, a pliki z `Niezacommitowane:`.
 
 **Pliki kroku.** Zamykając krok, dopisz do „Przebieg” w jednej linii `Pliki kroku:` — zestaw plików od HEAD z jego handoffu bez tych, które były zmienione wcześniej i których krok nie dotknął, oraz pliki, które krok przywrócił do stanu z tego HEAD (widać je tylko w `git status --short -uall`). Pliki, które pojawiły się bez udziału kroku (wyniki buildu, zmiany użytkownika), wymień jako `Pliki spoza kroku:`.
 
-**Bazowy SHA** w nagłówku planu to punkt odniesienia review. Sprawdzaj go na starcie kroku, review i przebiegu; pomiń, gdy plan nie ma pola `docelowa` albo gałąź robocza jest docelową (bez prefiksu zdalnego):
+**Bazowy SHA** w nagłówku planu to punkt odniesienia review. Sprawdzaj go na starcie kroku, review i przebiegu; pomiń, gdy plan nie ma pola `docelowa` albo gałąź robocza jest docelową (bez prefiksu zdalnego). Docelowa zdalna → najpierw `git fetch`; nie da się → licz na tym, co jest lokalnie:
 
 ```bash
 base=$(git rev-parse <Bazowy SHA>); mb=$(git merge-base HEAD <docelowa>)
@@ -71,22 +74,31 @@ else echo "zapytaj o bazę"; fi
 
 ## Decyzje i pytania
 
-- **Decyzje użytkownika** (rejestr `D1, D2…` w planie) zmienia tylko użytkownik.
+- **Decyzje** — rejestr `D1, D2…` w planie, z autorem `użytkownik` albo `agent`. Krok dopisuje własne jako `agent`, w granicach tego, co zmienia sam; istniejące zmienia tylko użytkownik. Wpis w „Decyzje” ma pierwszeństwo przed handoffem, który nazywa sprawę otwartą.
+- **Wybrana „korekta planu”** → wpis w „Decyzje” z powodem i dopiskiem `korekta: trwa`; usuwa go `relay-plan` po zakończeniu korekty.
 - **Pytanie do użytkownika** jest numerowane, z rekomendacją i skutkiem każdej opcji. ID: otwarte pytania planu `Q<n>`, pytania z kroku N `Q<N>.<n>` (np. `Q3.1`). Odpowiedź → wpis `D…` w „Decyzje”; otwarte pytanie planu zostaje z dopiskiem `→ D<n>`.
-- **Krok zmienia sam, z notą:** kotwice, wartości, szczegóły i opisy kolejnych kroków w ramach ich celu; podział własnego kroku.
+- **Krok zmienia sam, z notą:** sposób realizacji własnego kroku w ramach jego celu; kotwice, wartości, szczegóły i opisy kolejnych kroków w ramach ich celu; podział własnego kroku.
 - **Wymaga decyzji użytkownika:** zmiana zachowania, kontraktu publicznego albo istniejących testów; Cele, Co musi zostać zachowane, Poza zakresem, istniejące decyzje; dodanie, usunięcie, zamiana kolejności albo zmiana celu kolejnych kroków (opcja „korekta planu”, wykonuje ją `relay-plan`).
 - **Otwarte pytanie planu dotyczące kroku:** ręcznie → zapytaj na starcie. Tryb subagenta → przyjmij założenie z planu i zapisz to w „Przebieg”; dotyka zachowania, kontraktu albo istniejących testów → `PYTANIE`.
 - **Tryb subagenta** (krok uruchomiony przez `relay-run`): zamiast pytać zapisz pytanie i stan pracy w „Przebieg” i zwróć „Wynik kroku”; tam też wyjątek, gdy krok nie mógł się zacząć.
 
 ## Stan wyjściowy i kryterium ukończenia
 
-`artifacts/baseline.md`: komendy buildu, testów i lintera, podsumowanie, istniejące porażki i liczba ostrzeżeń na `Bazowy SHA`; plan odsyła do niego linią `Stan wyjściowy:` w „Środowisko i pułapki”. Kryterium kroku, kontroli i review: **build przechodzi, brak nowych porażek testów, błędów i ostrzeżeń względem stanu wyjściowego.** Nie blokują porażki zapisane w tym pliku ani przyjęte przez użytkownika w „Decyzje”.
+`artifacts/baseline.md`: komendy buildu, testów i lintera, podsumowanie, istniejące porażki i liczba ostrzeżeń na `Bazowy SHA`; plan odsyła do niego linią `Stan wyjściowy:` w „Środowisko i pułapki”. Kryterium kroku, kontroli i review: **build przechodzi, brak nowych porażek testów, błędów i ostrzeżeń względem stanu wyjściowego.** Nie blokują porażki zapisane w tym pliku ani przyjęte przez użytkownika w „Decyzje”. Krok, który naprawił zapisaną porażkę, dopisuje przy niej „naprawione w kroku N”; od tej chwili liczy się jako nowa.
 
 ## Gałąź i commit
 
-- Commit tylko na prośbę użytkownika, w formacie repozytorium. Ręcznie: na koniec kroku zaproponuj komunikat i zapytaj. W `relay-run`: wg polityki ustalonej na starcie, commituje orkiestrator.
+- Commit tylko na prośbę użytkownika, w formacie repozytorium. Ręcznie: na koniec planowania, kroku i review zaproponuj komunikat i zapytaj; następna sesja rusza w innym klonie albo w chmurze → przypomnij, że potrzebny jest też push. W `relay-run`: wg polityki ustalonej na starcie, commituje orkiestrator.
 - Commity kroków nie trafiają na gałąź docelową bez wyraźnej zgody. Bieżąca gałąź jest docelowa → zaproponuj nową: `relay/<slug>` albo nazwę wg konwencji repozytorium; po utworzeniu zaktualizuj `Gałąź robocza` w planie.
-- Dodawaj tylko `Pliki kroku:` i katalog planu, nigdy samo `git add -A`. Sekrety, duże lub binarne pliki, wyniki buildu → nie dodawaj, zapytaj (w `artifacts/` zamiast dużego pliku zostaw ścieżkę i opis).
+- Lista do commita: `Pliki kroku:` tego kroku i wcześniejszych jeszcze niezacommitowanych — tylko te, które pokazuje `git status --short -uall`; sprawdź to jeszcze raz po `git reset` i skreśl ścieżki, których już nie pokazuje. Zawsze ze ścieżkami, bo w indeksie mogą być pliki użytkownika, a bez `reset` usunięcie lub przeniesienie będące już w indeksie przerywa `git add`:
+
+  ```bash
+  git reset -q -- <lista> docs/plans/<slug>
+  git add -A -- <lista> docs/plans/<slug>
+  git commit -m "<komunikat>" -- <lista> docs/plans/<slug>
+  ```
+
+- Sekrety, duże lub binarne pliki, wyniki buildu → nie dodawaj, zapytaj; plik z katalogu planu wyklucz też w commicie: `':!<plik>'` (w `artifacts/` zamiast dużego pliku zostaw ścieżkę i opis).
 
 ## Wynik kroku (tryb subagenta)
 
@@ -148,19 +160,7 @@ Zmienna nierozwinięta → podstaw katalog tego skilla. `BŁĄD` (kod 1) popraw,
 
 ## Stopka handoffu
 
-Każdy handoff kończy się tym blokiem, skopiowanym 1:1 — bez parafrazy, skrótów i tekstu pod nim:
-
-```markdown
----
-<!-- relay-footer v2 — kopiuj 1:1, nie edytuj -->
-> **Jak realizować ten plik:** skill `relay-step`. Gdyby był niedostępny: realizuj tylko
-> zakres kroku; odchylenia zapisuj w „Przebieg”; zmiana zachowania, kontraktu albo istniejących
-> testów — najpierw decyzja użytkownika; weryfikuj uruchomieniem, nie deklaracją. Na koniec
-> zaktualizuj plan i uzupełnij handoff kolejnego kroku (z tą stopką), a jako ostatni zapis
-> oznacz krok `[x]`; po ostatnim kroku ustaw też `Status planu: gotowy do review`.
-```
-
-Plan ze stopkami v1 zostaje przy v1 — nowy handoff dostaje stopkę z sąsiedniego. Zmiana treści = nowa wersja, także w `references/handoff-template.md` i `scripts/relay-check.sh`.
+Każdy handoff kończy się blokiem od `---` i `relay-footer v2` z `references/handoff-template.md`, skopiowanym 1:1 — bez parafrazy, skrótów i tekstu pod nim. Plan ze stopkami v1 zostaje przy v1: nowy handoff dostaje stopkę z sąsiedniego. Zmiana treści = nowa wersja, także w `scripts/relay-check.sh`.
 
 ## Kto czego używa
 
