@@ -1,15 +1,16 @@
 # Szablon planu `docs/plans/<slug>/<slug>.md`
 
-Zastąp `<…>` treścią. Sekcji nie usuwaj — pustą oznacz „(brak)”; kolejne sesje i recenzent szukają ich po nazwach. Komentarze `<!-- -->` zostają w pliku — to instrukcje dla kolejnych sesji.
+Zastąp każde `<…>` treścią — pole zostawione dosłownie to błąd w „Kontroli spójności”. Sekcji nie usuwaj — pustą oznacz „(brak)”; kolejne sesje i recenzent szukają ich po nazwach. „Kolejność prac” zostaje ostatnia. Komentarze `<!-- -->` zostają w pliku — to instrukcje dla kolejnych sesji.
 
 ```markdown
 # Plan: <cel w kilku słowach>
 
-Status planu: w toku
-Bazowy SHA: `<sha>` (gałąź `<branch>`, <RRRR-MM-DD>)
+Status planu: szkic
+Gałąź robocza: `<git branch --show-current>` · docelowa: `<origin/main | main | inna>`
+Bazowy SHA: `<git rev-parse --short HEAD>` (<date +%F>)
 Dotyczy: <obszary, moduły, kluczowe pliki>
 Katalog: artefakty w [`artifacts/`](artifacts/), raporty review w [`review/`](review/)
-Poprzedni plan: <[`<inny-slug>.md`](../<inny-slug>/<inny-slug>.md) | brak>
+Poprzedni plan: <link względny do planu | brak>
 
 ## Cele
 
@@ -41,10 +42,11 @@ Poprzedni plan: <[`<inny-slug>.md`](../<inny-slug>/<inny-slug>.md) | brak>
 
 ## Decyzje
 
-- **D1** (<agent | użytkownik>, <RRRR-MM-DD>): <wybrana opcja> — <uzasadnienie>. Odrzucone: <alternatywa>.
+- **D1** (<agent | użytkownik>, <date +%F>): <wybrana opcja> — <uzasadnienie>. Odrzucone: <alternatywa>.
 
 ## Otwarte pytania
 
+<!-- Po odpowiedzi: wpis w „Decyzje”, a na końcu pytania dopisek „→ D{n}”. Pytania nie usuwaj. -->
 - **Q1:** <pytanie> — założenie do czasu odpowiedzi: <…>; wpływa na kroki: <…>.
 
 ## Weryfikacja
@@ -57,30 +59,36 @@ Poprzedni plan: <[`<inny-slug>.md`](../<inny-slug>/<inny-slug>.md) | brak>
 
 ## Środowisko i pułapki
 
-- Build: `<komenda>` · testy: `<komenda>`
+- Build: `<komenda>` · testy: `<komenda>` · linter: `<komenda | brak>`
+- Stan wyjściowy: <podsumowanie buildu i testów na bazowym SHA, szczegóły: [`artifacts/baseline.md`](artifacts/baseline.md) | nieustalony — powód, ustala krok 1>
 - <Pułapka> — <obejście z gotową komendą>.
 
 ## Zmiany tymczasowe
 
-<!-- Kod dodany tylko na czas prac (diagnostyka, flagi, stuby): `ścieżka` → `Symbol`, krok, kiedy usunąć. Przed review lista pusta albo z uzasadnieniem. -->
+<!-- Kod dodany tylko na czas prac (diagnostyka, flagi, stuby): `ścieżka` → `Symbol`, krok, kiedy usunąć. Przed review końcowym lista pusta albo z uzasadnieniem. -->
 (brak)
-
-## Kolejność prac
-
-Każdy krok to jedna świeża sesja z handoffem `<slug>.STEP{N}.md` w tym katalogu. Statusy: `[ ]` zaplanowany · `[~]` w toku · `[x]` wykonany · `[-]` anulowany.
-
-1. [ ] **<Krok 1>.** <Zakres w 1–3 zdaniach.> Handoff: [`STEP1`](<slug>.STEP1.md)
-2. [ ] **<Krok 2>.** <…> Handoff: [`STEP2`](<slug>.STEP2.md)
-
-R. [ ] **Review i podsumowanie.** Skill `relay-review`, agent `relay-reviewer`, raporty w `review/`. Bez handoffu.
-
-<!-- Wpis po wykonaniu kroku:
-1. [x] **<Krok 1>.** Wykonany <RRRR-MM-DD>, handoff: [`STEP1`](<slug>.STEP1.md).
-   Zmiany: … Odchylenia: … Decyzje: D… Artefakty: `artifacts/*_step1.*` -->
 
 ## Poza zakresem
 
 - <Co świadomie nie jest robione> — <powód | odsyłacz do sekcji>.
+
+## Kolejność prac
+
+Każdy krok to jedna świeża sesja z handoffem `STEP{N}` w tym katalogu; wpisy `P{n}` i `R` to review, bez handoffu. Statusy: `[ ]` zaplanowany · `[~]` w toku · `[x]` wykonany · `[-]` anulowany.
+
+1. [ ] **<Krok 1>.** <Zakres w 1–3 zdaniach.> Handoff: [`STEP1`](<slug>.STEP1.md)
+2. [ ] **<Krok 2>.** <…> Handoff: [`STEP2`](<slug>.STEP2.md)
+
+R. [ ] **Review i podsumowanie.**
+
+<!-- Wpis review pośredniego, w osobnym akapicie po kroku:
+
+P{n}. [ ] **Review pośredni po kroku {N}.** Zakres: kroki {M}–{N}; cele: {numery}.
+
+Wpis po wykonaniu kroku:
+
+{N}. [x] **{tytuł}.** Wykonany {data}, handoff: [`STEP{N}`]({slug}.STEP{N}.md).
+   Zmiany: … Odchylenia: … Decyzje: D… Artefakty: `artifacts/*_step{N}.*` -->
 
 <!-- Sekcję „## Podsumowanie” dopisuje skill relay-review po zakończonym review. -->
 ```

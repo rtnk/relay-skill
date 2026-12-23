@@ -6,13 +6,16 @@ Sztafeta świeżych agentów Claude Code dla zmian, które nie mieszczą się w 
 
 | Element | Rola |
 |---|---|
-| `relay-contract` | wspólny kontrakt: układ plików, statusy, stopka handoffu, kotwice do kodu, szablony |
-| `relay-plan` | analiza kodu, plan, handoffy (STEP1 gotowy, kolejne jako szkice) |
+| `relay-contract` | wspólny kontrakt: układ plików, statusy, zamykanie kroku, świeżość, szablony, skrypt kontroli spójności |
+| `relay-plan` | analiza kodu, stan wyjściowy testów, plan i handoffy; także wznowienie planowania i korekta planu w toku |
 | `relay-step` | realizacja jednego kroku w świeżej sesji, aktualizacja planu, przekazanie dalej |
-| `relay-review` | zleca review subagentowi, zapisuje raport, pisze podsumowanie (sesja główna) |
-| `relay-run` | orkiestrator: prowadzi kroki i review z jednej sesji, wraca do Ciebie tylko z pytaniami |
+| `relay-review` | review końcowy i pośredni: zleca go recenzentowi, zbiera Twoje decyzje, dodaje kroki poprawek albo podsumowanie |
+| `relay-run` | orkiestrator: prowadzi kroki, review i commity z jednej sesji, wraca do Ciebie tylko z pytaniami i blokadami |
+| agent `relay-plan-reviewer` | sprawdza plan przed startem: czy świeża sesja zacznie krok 1 bez dodatkowej wiedzy |
 | agent `relay-runner` | realizuje jeden krok w subagencie; zamiast pytać zwraca pytania orkiestratorowi |
-| agent `relay-reviewer` | niezależny recenzent: najpierw plan i diff, potem noty wykonawców; bez zmian w plikach |
+| agent `relay-reviewer` | niezależny recenzent: najpierw plan i diff, potem noty wykonawców |
+
+Obaj recenzenci tylko czytają — nie zmieniają plików.
 
 ## Instalacja
 
@@ -25,39 +28,51 @@ cp -R /tmp/relay-skill/skills/. .claude/skills/
 cp /tmp/relay-skill/agents/*.md .claude/agents/
 ```
 
+Kopiuj całe katalogi skilli, nie same `SKILL.md`: skrypt `relay-contract/scripts/relay-check.sh` porównuje pliki planu z szablonami z `relay-contract/references/`. Wszystkie skille i agenci są potrzebni razem.
+
 ## Użycie
 
-**Plan:** `/relay-plan <opis zmiany>` albo „przygotuj plan z handoffami: …”. Powstaje katalog `docs/plans/<slug>/` z planem i handoffami.
+**Plan:** `/relay-plan <opis zmiany>` albo „przygotuj plan z handoffami: …”. Powstaje katalog `docs/plans/<slug>/` z planem i handoffami, sprawdzony przez `relay-plan-reviewer`. Przerwane planowanie wznawia `/relay-plan docs/plans/<slug>/<slug>.md`.
 
-**Wariant A — z jednej sesji:** `/relay-run docs/plans/<slug>/<slug>.md`. Orkiestrator pyta na starcie o zakres, commity i pauzy, potem każdy krok zleca subagentowi `relay-runner`, robi review i wraca do Ciebie tylko z pytaniami o decyzje i blokadami. Przebieg zapisuje w `artifacts/run.md`; przerwany da się wznowić tym samym poleceniem.
+**Wariant A — z jednej sesji:** `/relay-run docs/plans/<slug>/<slug>.md`. Orkiestrator pyta na starcie o zakres, commity, gałąź i pauzy, potem zleca każdy krok świeżemu subagentowi, sprawdza wynik i prowadzi review.
 
-**Wariant B — krok po kroku:**
+**Wariant B — krok po kroku:** w nowej sesji `/relay-step docs/plans/<slug>/<slug>.STEP1.md`. Każdy krok kończy się poleceniem startu następnego, a po ostatnim — `/relay-review docs/plans/<slug>/<slug>.md`.
 
-1. W nowej sesji `/relay-step docs/plans/<slug>/<slug>.STEP1.md`. Każdy krok kończy się poleceniem startu następnego.
-2. Po ostatnim kroku `/relay-review docs/plans/<slug>/<slug>.md`. Znaleziska mogą dodać kroki poprawek i kolejną rundę review.
+W obu wariantach:
+
+- **Review pośredni.** Dłuższy plan ma wpisy `P1`, `P2`… po ryzykownych krokach i etapach. Rundę doraźną zlecisz prośbą „zrób review planu X”. Znaleziska mogą dodać kroki poprawek (`3b`, `3c`…) i kolejną rundę.
+- **Korekta planu.** Założenia się zmieniły → `/relay-plan korekta docs/plans/<slug>/<slug>.md — <powód>`. Zamknięte kroki zostają, zmieniają się tylko otwarte.
+- **Wznowienie.** Stan jest w plikach, więc po przerwaniu wydaj to samo polecenie jeszcze raz (w wariancie A wystarczy „wznów relay”). Krok i review ruszą od miejsca przerwania.
+
+W czasie pracy kroku nie zmieniaj plików w tym samym katalogu roboczym — użyj osobnego `git worktree`. Zmianę spoza kroku relay pokaże i zapyta, co z nią zrobić.
 
 ## Pliki planu
 
 ```
 docs/plans/<slug>/
-├── <slug>.md            plan
-├── <slug>.STEP1.md      handoffy kroków
+├── <slug>.md              plan: cele, decyzje, kolejność prac, na końcu podsumowanie
+├── <slug>.STEP1.md        handoffy kroków z dziennikiem „Przebieg”
 ├── <slug>.STEP2.md
-├── artifacts/           logi, wyniki pomiarów, zrzuty, raporty narzędzi
-│   └── run.md           dziennik orkiestratora (wariant A)
-└── review/              raporty review: review_r1.md, review_r2.md…
+├── artifacts/             logi, pomiary, zrzuty
+│   ├── baseline.md        stan wyjściowy buildu i testów
+│   └── run.md             dziennik orkiestratora (wariant A)
+└── review/
+    ├── plan_check.md      kontrola planu przed startem
+    └── review_r1.md       raporty kolejnych rund review
 ```
 
 ## Zasady w skrócie
 
-- Każdy krok to jedna świeża sesja; sam się buduje i przechodzi testy.
-- Wiedza jest w jednym miejscu — w planie (decyzje, weryfikacja, pułapki środowiska, zmiany tymczasowe). Handoff niesie stan po poprzednim kroku oraz konkretne pliki i symbole.
-- Zmiana zachowania, kontraktu publicznego albo istniejących testów — tylko po decyzji użytkownika.
-- Weryfikacja uruchomieniem, nie deklaracją; wyniki, także porażki, trafiają do „Przebiegu” kroku.
-- Review ocenia diff od bazowego SHA niezależnie od narracji wykonawców.
-- Commit tylko na prośbę użytkownika; w wariancie A politykę commitów wybierasz na starcie.
-- Orkiestrator nie czyta i nie zmienia kodu — pilnuje statusów, zadaje pytania i sprawdza wynik każdego kroku (spójność plików, build i testy).
+- Każdy krok to jedna świeża sesja z jednym sprawdzalnym rezultatem.
+- Wiedza jest w jednym miejscu — w planie. Handoff niesie stan po poprzednim kroku oraz konkretne pliki i symbole.
+- Zmiana zachowania, kontraktu publicznego, istniejących testów, celów albo zakresu — tylko po Twojej decyzji.
+- Weryfikacja uruchomieniem, nie deklaracją. Kryterium: build przechodzi i nie ma nowych porażek, błędów ani ostrzeżeń względem stanu wyjściowego.
+- Review ocenia diff niezależnie od narracji wykonawców.
+- Commit tylko za Twoją zgodą: w wariancie A politykę wybierasz na starcie, w B odpowiadasz po każdym kroku. Commit obejmuje tylko pliki kroku i planu, a na gałąź docelową trafia tylko po wyraźnej zgodzie.
+- Orkiestrator nie czyta i nie zmienia kodu; pilnuje statusów, buildu i testów, a gdy krok kręci się w kółko, pyta o kierunek.
 
 ## Wymagania
 
-Claude Code ze skillami i subagentami oraz git. Orkiestrator i review działają w sesji głównej — subagent nie może uruchomić kolejnego subagenta.
+- Claude Code ze skillami i subagentami. `relay-run` i `relay-review` działają w sesji głównej, bo tylko ona może Cię pytać o decyzje.
+- Repozytorium git.
+- bash i standardowe narzędzia (`awk`, `sed`, `grep`) — Linux albo macOS.
