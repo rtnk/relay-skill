@@ -1,0 +1,239 @@
+#!/usr/bin/env bash
+# Kontrola spójności plików planu relay. Tylko odczyt.
+# Użycie: bash relay-check.sh docs/plans/<slug>
+# Wynik: linie „BŁĄD: …” i „UWAGA: …” oraz podsumowanie; kod 1, gdy jest BŁĄD.
+# Zgodność: bash 3.2, narzędzia BSD i GNU.
+
+export LC_ALL=C
+
+errors=0
+warnings=0
+err() { errors=$((errors + 1)); printf 'BŁĄD: %s\n' "$*"; }
+warn() { warnings=$((warnings + 1)); printf 'UWAGA: %s\n' "$*"; }
+finish() {
+  printf 'Podsumowanie: %s — błędy: %d, uwagi: %d\n' "${slug:-?}" "$errors" "$warnings"
+  [ "$errors" -eq 0 ]
+  exit
+}
+
+# Treść bez komentarzy HTML; numery linii zostają, niedomknięty komentarz nie jest usuwany.
+strip_comments() {
+  tr -d '\r' < "$1" | awk '
+    { text = text $0 "\n" }
+    END {
+      while ((start = index(text, "<!--")) > 0) {
+        rest = substr(text, start + 4)
+        len = index(rest, "-->")
+        if (len == 0) break
+        printf "%s", substr(text, 1, start - 1)
+        inner = substr(rest, 1, len - 1)
+        gsub(/[^\n]/, "", inner)
+        printf "%s", inner
+        text = substr(rest, len + 3)
+      }
+      printf "%s", text
+    }'
+}
+
+# Usuwa bloki kodu ``` i ~~~ (zostawia puste linie).
+strip_fences() {
+  awk '
+    /^[ \t]*(```|~~~)/ { fenced = !fenced; print ""; next }
+    { print (fenced ? "" : $0) }'
+}
+
+# Wartość pola „Nazwa: wartość” z pierwszej pasującej linii (stdin).
+field() {
+  sed -n "s/^$1:[[:space:]]*//p" | sed -n '1s/[[:space:]]*$//p'
+}
+
+# Pola <…> z bloku ```markdown szablonu, po jednym w linii.
+template_fields() {
+  strip_comments "$1" | awk '
+    /^```markdown/ { inside = 1; next }
+    /^```/ { inside = 0 }
+    inside {
+      line = $0
+      while (match(line, /<[^<>]*>/)) {
+        token = substr(line, RSTART, RLENGTH)
+        line = substr(line, RSTART + RLENGTH)
+        if (token == "<slug>") { token = "<slug>." }
+        if (!(token in seen)) { seen[token] = 1; print token }
+      }
+    }'
+}
+
+# Zgłasza pola szablonu $2 zostawione dosłownie w pliku $1.
+check_fields() {
+  local found
+  found=$({ template_fields "$2"; echo '=== plik ==='; strip_comments "$1"; } | awk '
+    !body && $0 == "=== plik ===" { body = 1; next }
+    !body { token[++n] = $0; next }
+    {
+      nr++
+      for (i = 1; i <= n; i++) if (index($0, token[i])) {
+        count++
+        if (count <= 5) list = list (count > 1 ? "; " : "") "l. " nr " " token[i]
+        break
+      }
+    }
+    END { if (count) print count " — " list (count > 5 ? "; …" : "") }')
+  [ -z "$found" ] || err "$(basename "$1"): niewypełnione pola szablonu, linii: $found"
+}
+
+# Zgłasza względne linki do plików .md, których nie ma.
+check_links() {
+  local target path
+  while IFS= read -r target; do
+    path=${target%%#*}
+    case $path in
+      *://* | /* | '') continue ;;
+      *.md) [ -e "$dir/$path" ] || err "$(basename "$1"): link do nieistniejącego pliku: $path" ;;
+    esac
+  done < <(strip_comments "$1" | strip_fences | sed 's/`[^`]*`//g' | awk '
+    {
+      line = $0
+      while (match(line, /\]\([^)]*\)/)) {
+        link = substr(line, RSTART + 2, RLENGTH - 3)
+        line = substr(line, RSTART + RLENGTH)
+        sub(/^[ \t]+/, "", link)
+        sub(/[ \t]+["\047].*$/, "", link)
+        gsub(/%20/, " ", link)
+        print link
+      }
+    }' | sort -u)
+}
+
+# Stopka: od znacznika do końca pliku, bez końcowych pustych linii.
+footer() {
+  tr -d '\r' < "$1" | awk '
+    /^<!-- relay-footer v[0-9]+/ { inside = 1 }
+    inside && template && /^```/ { exit }
+    inside && /^[ \t]*$/ { blank = blank "\n"; next }
+    inside { printf "%s%s\n", blank, $0; blank = "" }' template="${2:-}" -
+}
+
+slug=$(basename "${1:-?}")
+if [ $# -ne 1 ] || [ ! -d "$1" ]; then
+  err "podaj istniejący katalog planu, np. docs/plans/<slug> (otrzymano: ${*:-nic})"
+  finish
+fi
+dir=$(CDPATH='' cd -- "$1" && pwd)
+slug=$(basename "$dir")
+plan=$dir/$slug.md
+
+refs=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../references" 2>/dev/null && pwd)
+for f in plan-template.md handoff-template.md; do
+  if [ ! -f "$refs/$f" ]; then
+    err "brak szablonu references/$f obok skryptu — skopiuj cały katalog relay-contract"
+    finish
+  fi
+done
+
+if [ ! -f "$plan" ]; then
+  err "brak planu $slug.md w $dir"
+  finish
+fi
+
+# --- Plan ---
+
+status=$(strip_comments "$plan" | field 'Status planu')
+case $status in
+  szkic | 'w toku' | 'gotowy do review' | 'w review' | 'zakończony') ;;
+  '') err "$slug.md: brak linii „Status planu: …”" ;;
+  *) err "$slug.md: niedozwolony status planu: $status" ;;
+esac
+
+[ "$status" = szkic ] || check_fields "$plan" "$refs/plan-template.md"
+check_links "$plan"
+
+# Wpisy z „Kolejność prac” w postaci „ID znak”, np. „3b x”; pusty znak zapisany jako „o”.
+entries=$(strip_comments "$plan" | strip_fences | awk '
+  /^## / { inside = ($0 ~ /^## Kolejność prac/) }
+  inside && /^([0-9]+[a-z]?|P[0-9]+|R)\.[ \t]+\[[^]]*\]([^(]|$)/ {
+    id = $0; sub(/\..*$/, "", id)
+    mark = $0; sub(/^[^[]*\[/, "", mark); sub(/\].*$/, "", mark)
+    print id, (mark == " " ? "o" : (mark == "o" || mark == "" ? "?" : mark))
+  }')
+
+in_progress=''
+open_steps=''
+first_open=''
+step_ids=' '
+while read -r id mark; do
+  [ -n "$id" ] || continue
+  case $mark in
+    o | '~' | x | -) ;;
+    *) err "$slug.md: wpis $id ma niedozwolony status (dozwolone: [ ], [~], [x], [-])" ;;
+  esac
+  [ "$mark" != '~' ] || in_progress="$in_progress $id"
+  case $id in P* | R) continue ;; esac
+  step_ids="$step_ids$id "
+  [ -f "$dir/$slug.STEP$id.md" ] || err "$slug.md: wpis $id nie ma pliku $slug.STEP$id.md"
+  case $mark in
+    x | -) ;;
+    *) open_steps="$open_steps $id"; [ -n "$first_open" ] || first_open=$id ;;
+  esac
+done <<< "$entries"
+
+[ "$step_ids" != ' ' ] || [ "$status" = szkic ] ||
+  err "$slug.md: brak wpisów realizacyjnych w „Kolejność prac”"
+case $in_progress in
+  ' '*' '*) err "$slug.md: więcej niż jeden wpis [~]:$in_progress" ;;
+esac
+case $status in
+  'gotowy do review' | 'zakończony')
+    [ -z "$open_steps" ] || err "$slug.md: status „${status}” przy otwartych krokach:$open_steps" ;;
+esac
+if [ "$status" = 'zakończony' ] && ! strip_comments "$plan" | grep '^## Podsumowanie' > /dev/null; then
+  err "$slug.md: status „zakończony” bez sekcji „## Podsumowanie”"
+fi
+
+# --- Handoffy ---
+
+footer_v2=$(footer "$refs/handoff-template.md" 1)
+footer_v1=''
+versions=''
+for f in "$dir"/*.STEP*.md; do
+  [ -f "$f" ] || continue
+  name=$(basename "$f")
+  id=${name#"$slug".STEP}
+  id=${id%.md}
+  case $step_ids in
+    *" $id "*) ;;
+    *) err "$name: brak wpisu realizacyjnego w „Kolejność prac”" ;;
+  esac
+
+  handoff=$(strip_comments "$f" | field 'Handoff')
+  case $handoff in
+    szkic)
+      if [ "$id" = "$first_open" ] && [ "$status" != szkic ]; then
+        warn "$name: następny krok do realizacji ma „Handoff: szkic” — uzupełnia go sesja tego kroku"
+      fi ;;
+    gotowy) check_fields "$f" "$refs/handoff-template.md" ;;
+    '') err "$name: brak linii „Handoff: …”" ;;
+    *) err "$name: niedozwolony status handoffu: $handoff" ;;
+  esac
+
+  check_links "$f"
+
+  block=$(footer "$f")
+  case $block in
+    '') err "$name: brak stopki relay-footer" ;;
+    '<!-- relay-footer v2 '*)
+      versions="$versions 2"
+      [ "$block" = "$footer_v2" ] ||
+        err "$name: stopka v2 różni się od wzorca w references/handoff-template.md albo coś jest pod nią" ;;
+    '<!-- relay-footer v1 '*)
+      versions="$versions 1"
+      [ -n "$footer_v1" ] || footer_v1=$block
+      [ "$block" = "$footer_v1" ] ||
+        err "$name: stopka v1 różni się od stopki v1 w pozostałych handoffach" ;;
+    *) err "$name: nieznana wersja stopki" ;;
+  esac
+done
+case $versions in
+  *1*2* | *2*1*) warn "handoffy mają stopki v1 i v2 — w planie ze stopką v1 zostaje v1" ;;
+esac
+
+finish
