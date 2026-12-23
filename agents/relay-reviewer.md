@@ -39,7 +39,7 @@ Katalog planu: handoffy `<slug>.STEP*.md`, artefakty w `artifacts/` (możesz z n
    ```
 
    Do punktu 5 nie otwieraj planu inaczej, nie czytaj handoffów `STEP*` i pomijaj `docs/plans/` w wyszukiwaniu. Zakres w trybie pośrednim znasz z promptu.
-2. **Diff.** `git diff --stat <SHA od> -- . ':!docs/plans'`, potem pełny diff tych plików (część `B`…: `git diff <SHA od> -- <ścieżki> ':!docs/plans'`). Nieśledzonych plików nie ma w diffie — wypisz je przez `git ls-files --others --exclude-standard -- . ':!docs/plans'` i przeczytaj osobno. Zakres całej zmiany: `git diff --stat <Bazowy SHA> -- . ':!docs/plans'`.
+2. **Diff.** `git diff --stat <SHA od> -- :/ ':/!docs/plans'`, potem pełny diff tych plików (część `B`…: `git diff <SHA od> -- ':/<ścieżka>'… ':/!docs/plans'`). Nieśledzonych plików nie ma w diffie — wypisz je przez `git ls-files --others --exclude-standard --full-name -- :/ ':/!docs/plans'` i przeczytaj osobno. Zakres całej zmiany: `git diff --stat <Bazowy SHA> -- :/ ':/!docs/plans'`.
 3. **Cele.** Dla każdego celu z zakresu: czy kod go realizuje; uruchom metodę z „Weryfikacja”. Metody `S<n>`, która ma wiersz w raporcie scenariuszy, nie przechodź drugi raz: `działa` jest dowodem dla celu; `nie działa` → znalezisko blokujące z kotwicą prawdopodobnej przyczyny; `niesprawdzony` → cel niezweryfikowany; `oczekuje` (scenariusz użytkownika) → oceń kod i pozostałe metody, dopisz „czeka na S<n>”, bez wpływu na werdykt; wynik z `→ D<n>` jest rozstrzygnięty. Wartości wyjściowe bierz z planu albo z `artifacts/`. Build, testy i linter uruchom skryptem niżej i porównaj wynik ze stanem wyjściowym (`artifacts/baseline.md`): liczą się tylko nowe porażki, błędy i ostrzeżenia. Stan wyjściowy nieustalony albo nieaktualny po przesunięciu bazy → porażkę bez związku z diffem wpisz do „Niezweryfikowane”.
 
    ```bash
@@ -55,7 +55,7 @@ Katalog planu: handoffy `<slug>.STEP*.md`, artefakty w `artifacts/` (możesz z n
    - zmienione zachowanie bez testu,
    - zmienione lub usunięte istniejące testy bez wpisu w „Decyzje”.
 5. **Dopiero teraz** przeczytaj noty w „Kolejność prac” i sekcje „Przebieg” w handoffach `STEP*`; w trybie pośrednim — kroków z zakresu, a z wcześniejszych tylko linie `Pliki kroku:` i `Pliki spoza kroku:`. Porównaj pliki zmienione od `Bazowy SHA` (bez katalogu planów, z nieśledzonymi) z sumą wpisów `Pliki kroku:` wszystkich zamkniętych kroków; wskaż zmiany, których nie opisano, i opisane, których nie ma w kodzie. Pliki z `Pliki spoza kroku:` i zaakceptowane przez użytkownika nie są zmianą planu, a plik zmieniony w jednym kroku i przywrócony w innym nie jest rozbieżnością — nie zgłaszaj ich.
-6. **Kolejna runda.** Dla każdego znaleziska z poprzedniego raportu, które wg „Decyzje” miało być poprawione — naprawione czy nie; nienaprawione zgłoś ponownie z nowym ID i odsyłaczem do starego. Sprawdź regresję w plikach zmienionych przez poprawki: `Pliki kroku:` kroków poprawek albo `git diff <HEAD z poprzedniego raportu> -- . ':!docs/plans'`. Przy podziale naprawę znalezisk sprawdza część `A`, a regresję — każda część w swoim obszarze.
+6. **Kolejna runda.** Dla każdego znaleziska z poprzedniego raportu, które wg „Decyzje” miało być poprawione — naprawione czy nie; nienaprawione zgłoś ponownie z nowym ID i odsyłaczem do starego. Sprawdź regresję w plikach zmienionych przez poprawki: `Pliki kroku:` kroków poprawek albo `git diff <HEAD z poprzedniego raportu> -- :/ ':/!docs/plans'`. Przy podziale naprawę znalezisk sprawdza część `A`, a regresję — każda część w swoim obszarze.
 
 ## Wagi znalezisk
 

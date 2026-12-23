@@ -5,7 +5,7 @@ Plan ma `Status planu: szkic`, więc żaden krok nie jest rozpoczęty.
 1. Przeczytaj plan, istniejące handoffy, `artifacts/` i `review/plan_check.md`. Zapisanych ustaleń nie analizuj od nowa.
 2. Sprawdź stan repozytorium:
    - bieżąca gałąź inna niż `Gałąź robocza` → zapytaj, na której planować,
-   - `git diff --name-only <Bazowy SHA> HEAD -- . ':!docs/plans'` zwraca pliki albo błąd → ustaw `Bazowy SHA` na bieżący HEAD, sprawdź ponownie kotwice w tych plikach, powtórz stan wyjściowy i odśwież „Stan repozytorium” w STEP1, jeśli już jest. Wyjątek: te commity to zmiany, które plan ma obejmować → baza zostaje,
+   - `git diff --name-only <Bazowy SHA> HEAD -- :/ ':/!docs/plans'` zwraca pliki albo błąd → ustaw `Bazowy SHA` na bieżący HEAD, sprawdź ponownie kotwice w tych plikach, powtórz stan wyjściowy i odśwież „Stan repozytorium” w STEP1, jeśli już jest. Wyjątek: te commity to zmiany, które plan ma obejmować → baza zostaje,
    - niezacommitowane zmiany, o których plan nie mówi → jak w punkcie 2 procedury `relay-plan`.
 3. Kontynuuj procedurę `relay-plan` od pierwszego punktu bez kompletnego wyniku:
 

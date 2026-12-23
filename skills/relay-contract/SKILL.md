@@ -50,11 +50,11 @@ description: Wspólny kontrakt rodziny relay (sztafeta świeżych agentów) dla 
 **Zestaw plików** — wynik jest ten sam przed commitem i po nim:
 
 ```bash
-{ git -c core.quotePath=false diff --name-only --no-renames <SHA> -- . ':!docs/plans'
-  git -c core.quotePath=false ls-files --others --exclude-standard -- . ':!docs/plans'; } | sort -u
+{ git -c core.quotePath=false diff --name-only --no-renames <SHA> -- :/ ':/!docs/plans'
+  git -c core.quotePath=false ls-files --others --exclude-standard --full-name -- :/ ':/!docs/plans'; } | sort -u
 ```
 
-Plany leżą gdzie indziej niż w `docs/plans` → wyklucz tamten katalog, także w diffach review. Stan drzewa: `git status --short -uall`.
+`:/` to katalog główny repozytorium: z `.` w podkatalogu lista byłaby niepełna bez ostrzeżenia. Plany leżą gdzie indziej niż w `docs/plans` → wyklucz tamten katalog, także w diffach review. Stan drzewa: `git status --short -uall`.
 
 Handoff zapisuje stan w chwili oddania: gałąź, HEAD, datę i `Zmienione od HEAD:` — zestaw plików od tego HEAD albo „brak”.
 

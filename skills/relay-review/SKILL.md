@@ -39,7 +39,7 @@ Przeczytaj nagłówek planu i „Kolejność prac”. Pierwszy pasujący przypad
 
 1. Bieżąca gałąź inna niż `Gałąź robocza` → zapytaj. Sprawdź Bazowy SHA (kontrakt: „Stan repozytorium”), zanim policzysz diff. Baza się przesunęła → uzupełnij `artifacts/baseline.md` wg kontraktu, a porażki, których nie da się ustalić, zapisz tam jako nieustalone; recenzent nie policzy ich wtedy jako nowych.
 2. Ustal `SHA od` — początek diffu do czytania. To `HEAD po review` z ostatniego wpisu `P*` `[x]`, jeśli jest w nim SHA i `git merge-base --is-ancestor <Bazowy SHA> <HEAD po review>` kończy się kodem 0; w każdym innym przypadku `Bazowy SHA`.
-3. Zmierz diff: `git diff --shortstat <SHA od> -- . ':!docs/plans'` oraz pliki nieśledzone: `git ls-files --others --exclude-standard -- . ':!docs/plans'`. Orientacyjnie powyżej 1500 zmienionych linii albo 40 plików → podziel go wg `references/split.md`.
+3. Zmierz diff: `git diff --shortstat <SHA od> -- :/ ':/!docs/plans'` oraz pliki nieśledzone: `git ls-files --others --exclude-standard --full-name -- :/ ':/!docs/plans'`. Orientacyjnie powyżej 1500 zmienionych linii albo 40 plików → podziel go wg `references/split.md`.
 4. Policz „Odcisk drzewa”. Potem w jednym zapisie planu: wpis `[~]`, `Status planu: w review`, nota `Runda K: trwa; drzewo: <odcisk>` — przy podziale z listą części, np. `Runda K: trwa; drzewo: 3f2a9c1…; części: A, B: src/api, C: src/ui`.
 5. Zachowaj wynik `git status --short -uall` do porównania po review.
 
