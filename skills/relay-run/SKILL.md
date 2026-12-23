@@ -1,113 +1,115 @@
 ---
 name: relay-run
-description: Orkiestrator sztafety relay - z jednej sesji prowadzi plan docs/plans/{slug}/{slug}.md od następnego otwartego wpisu do końcowego review albo wznawia przerwany przebieg. Kroki zleca subagentowi relay-runner, review agentowi relay-reviewer, commituje wg ustaleń ze startu i wraca do użytkownika tylko z pytaniami i blokadami. Frazy - "uruchom relay", "wznów relay", "kontynuuj przebieg", "zrealizuj cały plan X", "poprowadź sztafetę", "zrealizuj kroki w subagentach", "relay-run".
+description: Orchestrator of a relay plan - carries out docs/plans/{slug}/{slug}.md from one session, from the next open entry to the final review, or resumes an interrupted run. Gives steps and reviews to subagents, commits as agreed at the start and returns to the user only with questions and blockers. Triggers - "uruchom relay", "wznów relay", "kontynuuj przebieg", "zrealizuj cały plan X", "poprowadź sztafetę", "zrealizuj kroki w subagentach", "relay-run".
 ---
 
-# relay-run — orkiestrator sztafety
+# relay-run: orchestrator
 
-Najpierw załaduj skill `relay-contract` — statusy, „Kolejność prac”, „Stan repozytorium”; przy polityce z commitami także „Gałąź i commit”.
+First load the skill `relay-contract`. If the run is to make commits, also read its `references/commit.md`.
 
-Działa w **sesji głównej**, bo tylko ona rozmawia z użytkownikiem. Działasz jako subagent → zatrzymaj się i zwróć: „relay-run wymaga sesji głównej”. Kroki realizuje agent `relay-runner` (skill `relay-step` w trybie subagenta), scenariusze — `relay-verifier`, review — `relay-reviewer`, oba wg procedury `relay-review`.
+This skill works only in the **main session**, because only the main session talks to the user. If you are a subagent, stop and return: „relay-run wymaga sesji głównej”. The agent `relay-runner` carries out steps, `relay-verifier` the scenarios and `relay-reviewer` the review, the last two by the procedure of `relay-review`.
 
-Orkiestrator nie czyta kodu i go nie zmienia, nawet przy drobnym kroku. Zna plan, wyniki subagentów i polecenia kontrolne — dzięki temu jego kontekst wystarcza na cały plan. Pisze tylko w katalogu planu `docs/plans/<slug>/` (ścieżki niżej są względem niego); poza nim używa tylko gita oraz komend buildu, testów i lintera z planu.
+Do not read or change code, not even for a small step: you work from the plan, the results of the subagents and the check commands, so that your context lasts for the whole plan. Write only in the plan directory; outside it, use only git and the build, test and linter commands from the plan.
 
-## 1. Start — bramka
+## 1. Start gate
 
-1. **Plan:** ścieżka, slug albo „kontynuuj” (plan, którego `artifacts/run.md` ma `Stan przebiegu: trwa` albo `przerwany`). Czytaj tylko: nagłówek, Cele, Decyzje, Otwarte pytania, Środowisko i pułapki, Zmiany tymczasowe, Kolejność prac.
-   - `Status planu: szkic` → zatrzymaj się i podaj: `Nowa sesja: /relay-plan docs/plans/<slug>/<slug>.md`.
-   - w „Decyzje” jest `korekta: trwa` → zatrzymaj się wg „Kolejność prac” kontraktu.
-   - `Status planu: zakończony` → `run.md` ma jeszcze `trwa`: dokończ sekcję „Zakończenie”; inaczej podaj link do „Podsumowania” i zakończ.
-2. **Poprzedni przebieg:** jest `artifacts/run.md` → zastosuj różnice z `references/resume.md` (w katalogu tego skilla).
-3. **Kontrola spójności.** `BŁĄD` w samej formie (link, stopka, status) popraw; pozostałe pokaż użytkownikowi.
-4. **Gałąź i drzewo:** `git branch --show-current` i `git status --short -uall`.
-   - Gałąź inna niż `Gałąź robocza` → zapytaj: przełączyć czy zmienić nagłówek planu.
-   - Niezacommitowane zmiany kroków planu (pliki z `Pliki kroku:` zamkniętych kroków) przy polityce z commitami → zaproponuj ich commit przed pętlą.
-   - Pozostałe niezacommitowane pliki spoza katalogu planu i spoza `Pliki kroku:` zamkniętych kroków → zapytaj, co z nimi: zostawić, zacommitować osobno czy użytkownik je usunie. Bez pytania zostają pliki opisane w „Przebieg” kroku `[~]` (o nieopisane zapytaj też, czy należą do niego) i te, które handoff następnego kroku wymienia jako objęte planem.
-5. **Pytania** — jeden zestaw, numerowany, z rekomendacją (gdy jest narzędzie do pytań wielokrotnego wyboru — użyj go), razem z pytaniami z punktów 3–4:
-   1. **Zakres:** do review końcowego włącznie (rekomendowane) / do wskazanego wpisu włącznie, np. kroku 4 albo `P1` / tylko następny wpis.
-   2. **Commity:** po każdym kroku z komunikatem z wyniku (rekomendowane — osobny diff i łatwe wycofanie kroku) / pytaj po każdym kroku / bez commitów.
-   3. **Gałąź** — tylko gdy bieżąca jest docelowa, commity są przewidziane, a w „Decyzje” nie ma na nie zgody: utworzyć nową, z nazwą wg „Gałąź i commit” (rekomendowane) / zostać, co jest zgodą na commity na docelowej.
-   4. **Pauzy:** tylko na pytaniach i blokadach (rekomendowane) / po każdym wpisie.
-   5. **Otwarte pytania** planu bez dopisku `→ D<n>`, dotyczące kroków w zakresie — żeby nie wracały w trakcie.
-6. **Zapisz, zanim ruszysz pętlę:**
-   - odpowiedzi → „Decyzje” i dopisek `→ D<n>` przy pytaniu,
-   - ustawienia → nagłówek `artifacts/run.md` ze `Stan przebiegu: trwa`,
-   - nowa gałąź → `git switch -c <nazwa>`, `Gałąź robocza` w planie i `Gałąź:` w następnym handoffie,
-   - pliki, o których użytkownik zdecydował w punkcie 4 → „Zmiany spoza runnera” (sekcja 2).
-7. **Na wybranej gałęzi:** sprawdź Bazowy SHA wg kontraktu, potem zrób commity uzgodnione w punkcie 4.
+1. **Plan:** a path, a slug or „kontynuuj” (the plan whose `artifacts/run.md` has `Stan przebiegu: trwa` or `przerwany`). Read only its header, „Cele”, „Decyzje”, „Otwarte pytania”, „Środowisko i pułapki”, „Zmiany tymczasowe” and „Kolejność prac”.
+   - `Status planu: szkic`: stop and give `Nowa sesja: /relay-plan docs/plans/<slug>/<slug>.md`.
+   - `korekta: trwa` in „Decyzje”: stop as described in "Order of work" of the contract.
+   - `Status planu: zakończony`: if `run.md` still has `trwa`, do section 4; otherwise give the link to „Podsumowanie” and finish.
+2. **Earlier run:** if `artifacts/run.md` exists, apply the differences from `references/resume.md` (in this skill's directory).
+3. **"Consistency check".** Fix a `BŁĄD` that concerns only the form (link, footer, status); show the others to the user.
+4. **Branch and tree:** `git branch --show-current` and `git status --short -uall`.
+   - If the branch is not `Gałąź robocza`, ask whether to switch to it or to change the plan header.
+   - If files from `Pliki kroku:` of closed steps are uncommitted and the run is to make commits, propose committing them before the loop.
+   - For uncommitted files outside the plan directory and outside `Pliki kroku:` of closed steps, ask whether to leave them, commit them separately, or whether the user will remove them. Do not ask about files that the next handoff names as covered by the plan, or files described in „Przebieg” of a `[~]` step; if such a step exists, also ask whether the undescribed files belong to it.
+5. **Questions:** one numbered set with recommendations, together with those from points 3 and 4, in the tool for multiple-choice questions if you have one.
+   1. **Scope:** up to and including the final review (recommended); up to and including a given entry, such as step 4 or `P1`; only the next entry.
+   2. **Commits:** after every step, with the message from its result (recommended, because each step has its own diff and is easy to revert); ask after every step; no commits.
+   3. **Branch**, only when the current branch is the target, commits are planned and „Decyzje” has no consent to them there: create a new branch named as in `references/commit.md` of the contract (recommended); stay, which is consent to commits on the target branch.
+   4. **Pauses:** only for questions and blockers (recommended); after every entry.
+   5. **Open questions** of the plan without `→ D<n>` that concern steps in the scope, so that they do not come back during the run.
+6. **Record before you start the loop:**
+   - the answers in „Decyzje”, with `→ D<n>` added to the question,
+   - the settings in the header of `artifacts/run.md`, with `Stan przebiegu: trwa`,
+   - a new branch: `git switch -c <nazwa>`, `Gałąź robocza` in the plan and `Gałąź:` in the next handoff,
+   - the files the user decided about in point 4, as in "Changes outside the runner" (section 2).
+7. **On the chosen branch:** do the "Base SHA check" from the contract, then make the commits agreed in point 4.
 
-## 2. Pętla
+## 2. Loop
 
-Przed każdym obiegiem ustal następny wpis z planu od nowa, wg „Kolejność prac” kontraktu i w granicach zakresu. Kroki z podziału i kroki poprawek należą do zakresu wpisu, z którego powstały.
+Before every pass, determine the next entry from the plan again (contract, "Order of work"), within the scope. Steps from a split and fix steps belong to the scope of the entry they came from.
 
-- `P*` albo `R` → sekcja „Review”.
-- Krok realizacyjny → kroki 1–5 niżej. Zawsze po kolei — nigdy dwóch subagentów kroków naraz, bo dzielą drzewo robocze.
-- Nic w zakresie → sekcja „Zakończenie”.
+- `P*` or `R`: section 3.
+- An implementation step: points 1–5 below. Take steps one after another, never two step subagents at once, because they share the working tree.
+- Nothing left in the scope: section 4.
 
-1. **Handoff:** brak pliku albo `szkic` przy zamkniętym poprzednim kroku nie blokuje — uzupełni go sesja kroku. Przy otwartym poprzednim i w STEP1 → blokada. Otwarte pytania planu bez dopisku `→ D<n>`, które dotyczą tego kroku, a których użytkownik jeszcze nie widział (np. dodał je poprzedni krok) → zadaj teraz i zapisz odpowiedzi jak na starcie.
-2. **Uruchom `relay-runner`.** Prompt zawiera wyłącznie ścieżkę handoffu i „tryb subagenta”; przy wznowieniu także „wznowienie po decyzjach D…” albo „wznowienie po przerwaniu”. Bez własnych streszczeń i wskazówek — wiedza idzie przez plan i handoff.
-   **Model** bierze się z definicji agenta (tańszy). Ponowienie na mocniejszym — parametr `model: opus` przy uruchomieniu — gdy tańszy sobie nie poradził: krok wraca po nieudanej „Kontroli po kroku” albo po `BLOKADA` z powodu czerwonego buildu lub testów. Zostań przy nim do zamknięcia tego kroku; następny zaczyna znowu na modelu z definicji.
-3. **Czekaj na wynik** — blok `## Wynik kroku` ze statusem. Subagent może działać w tle: do jego zakończenia nie zmieniaj plików ani gałęzi, nie commituj, nie uruchamiaj buildu i nie edytuj planu. Gdy użytkownik w tym czasie coś zdecyduje, zapisz to po wyniku.
-4. **Zapisz wiersz w `run.md`**, potem według statusu:
-   - `WYKONANY` / `CZĘŚCIOWY` → „Kontrola po kroku”, „Commit”, następny obieg. Niepuste „Zmiana założeń kolejnych kroków” pokaż i idź dalej. Pauza, jeśli wybrana.
-   - `PYTANIE` → **bramka:** przedstaw pytania z wyniku — krok, kontekst, opcje, skutki, rekomendacja. Odpowiedzi zapisz w „Decyzje” (`użytkownik`, data) i jako wpis w „Przebieg” kroku. Uruchom nowego `relay-runner` dla tego samego kroku.
-   - `BLOKADA` → pokaż, czego potrzeba, i zapytaj: użytkownik to zrobi i poda wynik (zapisz go w „Przebieg” i wznów krok) / przy czerwonym buildzie lub testach: ponowić krok na mocniejszym modelu (rekomendowane) / pominąć krok („Pominięcie kroku” z kontraktu, potem „Commit”) / korekta planu / przerwać przebieg.
-   - `REVIEW` → ustal następny wpis ponownie. Plan znowu wskazuje ten sam krok → blokada.
-5. **Wybrana „korekta planu”** (tu, w pytaniu z kroku albo w bramce review) → zapisz decyzję i powód w „Decyzje” z dopiskiem `korekta: trwa`, w `run.md` wiersz `KIERUNEK` i przejdź do „Zakończenia”. Planu nie koryguj sam.
+1. **Handoff.** If the previous step is closed, a missing or `szkic` handoff does not block: the session of the step completes it. If the previous step is open, or for STEP1, it is a blocker. If open questions of the plan without `→ D<n>` concern this step and the user has not seen them yet (for example, the previous step added them), ask them now and record the answers as at the start.
+2. **Start `relay-runner`.** The prompt contains only the path of the handoff and „tryb subagenta”; when resuming, also „wznowienie po decyzjach D…” or „wznowienie po przerwaniu”. Add no summaries or hints: knowledge goes through the plan and the handoff.
+   The model comes from the agent definition (cheaper). Start the agent on the stronger model, with the parameter `model: opus`, when the step comes back after a failed "Check after a step" or after a `BLOKADA` caused by a red build or tests. Stay with it until this step is closed; the next step uses the model from the definition again.
+3. **Wait for the result**, the block `## Wynik kroku` with a status. The subagent may run in the background: until it finishes, do not change files or the branch, do not commit, do not run the build and do not edit the plan. If the user decides something in the meantime, record it after the result.
+4. **Write a row in `run.md`**, then act on the status:
+   - `WYKONANY` or `CZĘŚCIOWY`: "Check after a step", "Commit", next pass. If „Zmiana założeń kolejnych kroków” is not empty, show it and go on. Pause if the user chose pauses.
+   - `PYTANIE`: present the questions from the result with the step, context, options, effects and recommendation. Record the answers in „Decyzje” (`użytkownik`, date) and as an entry in „Przebieg” of the step. Start a new `relay-runner` for the same step.
+   - `BLOKADA`: show what is needed and ask which to do: the user does it and reports the result (record it in „Przebieg” and resume the step); for a red build or tests, repeat the step on the stronger model (recommended); skip the step (`references/skip-step.md` of the contract, then "Commit"); „korekta planu”; stop the run.
+   - `REVIEW`: determine the next entry again. If the plan points to the same step again, it is a blocker.
+5. **„Korekta planu” chosen** (here, in a question from a step or at the review gate): record the decision and the reason in „Decyzje” with `korekta: trwa`, add a row `KIERUNEK` to `run.md` and go to section 4. Do not correct the plan yourself.
 
-**Zmiany spoza runnera.** Każdą zmianę w drzewie, której nie zrobił runner bieżącego kroku — pracę użytkownika przy blokadzie, plik zmieniony w trakcie przebiegu, wycofanie zmian — wpisz do „Przebieg” najbliższego otwartego kroku: pliki, skąd się wzięły, „zaakceptowane przez użytkownika”. Bez tego runner zgłosi rozjazd. Nie ma już otwartego kroku albo następny wpis to `P*` → zapisz to także w „Decyzje”, żeby recenzent nie wziął tych plików za zmianę spoza planu. Pliki, które mają zostać poza commitami, dopisz też do `Pliki zaakceptowane` w `run.md`.
+**Changes outside the runner.** Record every change in the tree that the current runner did not make (the user's work during a blocker, a file changed during the run, a revert) in „Przebieg” of the nearest open step: the files, where they came from, „zaakceptowane przez użytkownika”. Otherwise the runner reports drift. If no step is open or the next entry is `P*`, record it in „Decyzje” too, so that the reviewer does not take these files for a change outside the plan. Files that are to stay out of the commits also go to `Pliki zaakceptowane` in `run.md`.
 
-### Kontrola po kroku
+### Check after a step
 
-Bez czytania kodu:
+Without reading the code, check that:
 
-- w planie krok `[x]` z notą, w jego „Przebieg” jest `Pliki kroku:`; następny krok realizacyjny, jeśli jest (przy `CZĘŚCIOWY` nowy, z kolejną literą), ma handoff `gotowy`,
-- po ostatnim kroku realizacyjnym plan ma `Status planu: gotowy do review`,
-- „Kontrola spójności” przechodzi,
-- „Uruchomienie testów” z kontraktu (tymi samymi komendami co krok; gdy kod się od tego czasu nie zmienił, skrypt poda zapisany wynik) spełnia kryterium z „Stan wyjściowy i kryterium ukończenia”, poza porażkami przyjętymi w „Decyzje”. Pokaż podsumowanie i nowe porażki. Plan nie ma stanu wyjściowego → o porażki zapytaj,
-- zestaw plików od HEAD z następnego handoffu `gotowy` zgadza się z jego `Zmienione od HEAD:`. Różnica albo `Pliki spoza kroku:` w „Przebieg”, których nie ma na liście zaakceptowanej → pokaż i zapytaj: dołączyć do commita / zostawić / użytkownik usunie. Potem „Zmiany spoza runnera”.
+- in the plan the step is `[x]` with a note, and its „Przebieg” has `Pliki kroku:`; the next implementation step, if there is one (after `CZĘŚCIOWY`, the new one with the next letter), has a `gotowy` handoff,
+- after the last implementation step the plan has `Status planu: gotowy do review`,
+- the "Consistency check" passes,
+- "Running the tests" from the contract, with the same commands as the step, meets the completion criterion, except for failures accepted in „Decyzje”. Show the summary and the new failures. If the plan has no baseline, ask about the failures,
+- the file set since the HEAD of the next `gotowy` handoff equals its `Zmienione od HEAD:`. If it differs, or if „Przebieg” has `Pliki spoza kroku:` (files that appeared without the step) that are not on the accepted list, show the files and ask whether to add them to the commit, to leave them, or whether the user will remove them. Then do "Changes outside the runner".
 
-Błąd w samej formie plików planu popraw. Inna niezgodność → nie idź dalej i nie commituj; zapisz w `run.md` zwrot `BLOKADA` (w „Pytania i odpowiedzi”: `kontrola: <niezgodność>`) i zapytaj: wznowić krok (rekomendowane) / przyjąć mimo to (wpis w „Decyzje”) / korekta planu / przerwać. Wznowienie: cofnij krok do `[~]`, a `gotowy do review` do `w toku`, opisz niezgodność w jego „Przebieg” i uruchom runnera z „wznowienie po decyzjach D…” albo „po przerwaniu”, na mocniejszym modelu.
+Fix a mistake that concerns only the form of the plan files. For any other mismatch, do not go on and do not commit. Record a return `BLOKADA` in `run.md` (in „Pytania i odpowiedzi”: `kontrola: <niezgodność>`) and ask which to do: resume the step (recommended); accept it anyway (entry in „Decyzje”); „korekta planu”; stop the run. To resume, set the step back to `[~]` and `gotowy do review` to `w toku`, describe the mismatch in „Przebieg” of the step and start the runner with „wznowienie po decyzjach D…” or „wznowienie po przerwaniu”, on the stronger model.
 
 ### Commit
 
-Po pozytywnej kontroli, gdy polityka to przewiduje:
+After a passed check, if the policy provides for it:
 
-1. Sprawdź, że bieżąca gałąź to `Gałąź robocza`. Lista wg „Gałąź i commit” kontraktu, z plikami dołączonymi decyzją użytkownika. Plik z listy zaakceptowanej, który zmienił też krok → zapytaj, bo commit obejmie obie zmiany.
-2. Polityka „pytaj” → pokaż komunikat i listę, zapytaj. Odmowa → idź dalej; te pliki wejdą do następnej propozycji.
-3. `git reset` i `git add` z kontraktu, potem `git diff --cached --stat`: pliki, których nie dodaje się bez pytania → `git restore --staged -- <plik>`, skreśl je z listy (z katalogu planu — wyklucz też w commicie) i zapytaj.
-4. `git commit` z kontraktu, z komunikatem z pola `Commit` wyniku. Brak pola → ułóż komunikat z noty kroku. Hook odrzucił commit → niezgodność jak w „Kontroli po kroku”; nie omijaj hooka.
-5. SHA wpisz do `run.md` (wejdzie do następnego commita). `git status --short -uall` pokazuje coś poza katalogiem planu i listą zaakceptowaną → pokaż i zapytaj jak w „Kontroli po kroku”.
+1. Make sure that the current branch is `Gałąź robocza`. Make the list as in `references/commit.md` of the contract, with the files the user decided to add. If the step also changed a file from the accepted list, ask, because the commit would contain both changes.
+2. If the policy is `pytaj`, show the message and the list and ask. After a refusal go on; these files go into the next proposal.
+3. Run `git reset` and `git add` from the contract, then `git diff --cached --stat`. If it shows files that must not be added without asking, run `git restore --staged -- <plik>`, remove them from the list (from the plan directory: also exclude them in the commit) and ask.
+4. Run `git commit` from the contract with the message from the field `Commit` of the result; if the field is missing, compose the message from the note of the step. If a hook rejects the commit, treat it as a mismatch in "Check after a step"; do not bypass the hook.
+5. Write the SHA in `run.md` (it goes into the next commit). If `git status --short -uall` shows anything outside the plan directory and the accepted list, show it and ask as in "Check after a step".
 
-Lista pusta albo polityka bez commitów → w `run.md` wpisz „bez commita”; pliki planu wejdą do następnego.
+If the list is empty or the policy is no commits, write „bez commita” in `run.md`; the plan files go into the next commit.
 
-### Zabezpieczenia pętli
+### Loop safeguards
 
-- **Trzeci zwrot.** Ten sam krok trzeci raz wraca z `PYTANIE` albo `BLOKADA` (liczy się sama liczba zwrotów, blokady z kontroli też) → oprócz pytania pokaż historię zwrotów z `run.md` i zapytaj o kierunek: kontynuować / podzielić krok / korekta planu / przerwać. Decyzja o kierunku zeruje licznik; zapisz ją w `run.md`. „Podzielić” → podział zapisz w „Decyzje” i „Przebieg” kroku, runner zwróci `CZĘŚCIOWY`.
-- **Drugi podział.** Ten sam krok wyjściowy drugi raz daje `CZĘŚCIOWY` (3 → 3b → 3c) → przed następnym krokiem zapytaj: kontynuować czy korekta planu.
-- **Brak poprawnego „Wyniku kroku”** (awaria, limit, inny format). Upewnij się, że subagent już nie działa, zapisz `BRAK WYNIKU` i uruchom ten sam krok raz ponownie: zamknięty już `[x]` — runner tylko odtworzy wynik; otwartemu wpisz przedtem do „Przebieg” „sesja przerwana” z listą plików kroku (jak w „Pominięcie kroku”, punkt 1). Drugi raz z rzędu → blokada.
-- **Trzecia runda** tego samego wpisu review z werdyktem `WYMAGA POPRAWEK` → w bramce decyzji zapytaj też o kierunek: kolejne poprawki / zaakceptować znaleziska / korekta planu / przerwać. Korekta → zapisz decyzje o znaleziskach, wpis review wraca do `[ ]`, a plan do `w toku`; dalej krok 5 z „Pętli”.
+Follow `references/safeguards.md` (in this skill's directory) when:
+
+- the same step comes back with `PYTANIE` or `BLOKADA` for the third time (every return counts, also a blocker from the check),
+- the same original step gives `CZĘŚCIOWY` for the second time (3, then 3b, then 3c),
+- there is no valid „Wynik kroku” from the subagent (crash, limit, another format),
+- the same review entry gets the verdict `WYMAGA POPRAWEK` in a third round.
 
 ## 3. Review
 
-Załaduj skill `relay-review` i wykonaj jego procedurę w tej sesji dla wpisu `P*` albo `R` (sekcja „Wywołanie z relay-run”); wpis `[~]` wznawia od miejsca przerwania. Decyzje o znaleziskach podejmuje użytkownik.
+Load the skill `relay-review` and carry out its procedure in this session for the entry `P*` or `R`; an entry that is `[~]` is resumed where it was interrupted. These are the differences from a review started by the user:
 
-Użytkownik nie podaje jeszcze wyników swoich scenariuszy → wpis zostaje `[~]`; przejdź do „Zakończenia” ze stanem `przerwany`.
+- The gate stays: you ask the user for decisions about findings and for the results of the user's scenarios. If those results do not come yet, the entry stays `[~]`; go to "Finish" (section 4 of this skill) with the state `przerwany`.
+- After the round, add a row to `run.md` (entry, round, verdict, decisions). Commit only the plan directory, by the policy and without a separate question unless the policy is `pytaj`; after closing `R`, make this commit only in "Finish".
+- Instead of giving a start command, return to the loop, or to its point 5 when „korekta planu” was chosen. Fix steps stand before the review entry, so the next entry points to them; `relay-runner` carries them out, also in `Tryb: lekki`. The review entry, back at `[ ]`, then comes up as the next round.
 
-Po rundzie: wiersz w `run.md`, commit samego katalogu planu wg polityki (po zamknięciu `R` — dopiero w „Zakończeniu”) i powrót do pętli (wybrano korektę planu → jej krok 5): kroki poprawek stoją przed wpisem review, więc następny wpis wskaże je sam.
+## 4. Finish
 
-## 4. Zakończenie
-
-1. `run.md`: ostatni wiersz i `Stan przebiegu: zakończony` (zakres wykonany) albo `przerwany` (przerwanie, korekta planu, czekanie na scenariusze użytkownika).
-2. Zakres wykonany albo czekanie na scenariusze użytkownika → commit katalogu planu wg polityki; jego SHA podaj tylko w odpowiedzi.
-3. Krótko dla użytkownika: zrealizowane i pominięte kroki, decyzje podjęte w trakcie, commity (SHA) albo lista niezacommitowanych plików, werdykt review, scenariusze czekające na użytkownika, link do „Podsumowania”, co zostało.
-4. Polecenia, gdy coś zostało:
-   - korekta planu: `Nowa sesja: /relay-plan korekta docs/plans/<slug>/<slug>.md — <powód>`, a potem `/relay-run docs/plans/<slug>/<slug>.md`,
-   - pozostałe przypadki: `/relay-run docs/plans/<slug>/<slug>.md`.
+1. In `run.md`, write the last row and `Stan przebiegu: zakończony` (the scope is done) or `przerwany` (stopped, plan correction, waiting for the user's scenarios).
+2. If the scope is done or you are waiting for the user's scenarios, commit the plan directory by the policy; give its SHA only in the answer.
+3. Tell the user briefly: steps done and skipped, decisions made during the run, commits (SHA) or the list of uncommitted files, the review verdict, scenarios waiting for the user, the link to „Podsumowanie”, what is left.
+4. If something is left, give the commands:
+   - after „korekta planu”: `Nowa sesja: /relay-plan korekta docs/plans/<slug>/<slug>.md — <powód>`, then `/relay-run docs/plans/<slug>/<slug>.md`,
+   - otherwise: `/relay-run docs/plans/<slug>/<slug>.md`.
 
 ## `artifacts/run.md`
 
-Nowy przebieg tego samego planu aktualizuje nagłówek i dopisuje wiersze do tej samej tabeli.
+A new run of the same plan updates the header and adds rows to the same table.
 
 ```markdown
 # Przebieg: <slug>
@@ -126,4 +128,4 @@ Pliki zaakceptowane: <niezacommitowane pliki zostawione za zgodą użytkownika |
 | <data> | P1 | — | runda 1: WYMAGA POPRAWEK | R1-1 → D8, krok 3b | `<sha>` |
 ```
 
-„Zwrot nr” liczy zwroty `PYTANIE` i `BLOKADA` kroku od ostatniej decyzji o kierunku. Statusy spoza „Wyniku kroku”: `BRAK WYNIKU`, `POMINIĘTY`, `KIERUNEK` (wybór w „Pytania i odpowiedzi”). „Commit” wypełnij po kontroli i commicie: SHA, „bez commita” albo „—” przy zwrocie.
+„Zwrot nr” counts the returns `PYTANIE` and `BLOKADA` of a step since the last decision about the direction. Statuses that do not come from „Wynik kroku”: `BRAK WYNIKU`, `POMINIĘTY`, `KIERUNEK` (the choice goes to „Pytania i odpowiedzi”). Fill in „Commit” after the check and the commit: the SHA, „bez commita”, or „—” for a return.
